@@ -1,0 +1,26 @@
+name: Test
+on: [push, pull_request]
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: parcel
+          POSTGRES_DB: parcel
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 15
+    env:
+      DATABASE_URL: postgresql://parcel@localhost:5432/parcel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: pip install ruff==0.14.10
+      - run: ruff check app scripts tests --select E9,F
+      - run: python -m scripts.seed --schema-only
+      - run: python -m pytest -q

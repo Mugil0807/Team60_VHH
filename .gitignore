@@ -5,4 +5,6 @@
 .local/
 __pycache__/
 .pytest_cache/
+.deepeval/
+.ruff_cache/
 *.sqlite*

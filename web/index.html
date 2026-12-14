@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcel Desk · Customer support</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#172e28;font:16px/1.55 "Segoe UI",sans-serif}
+header{background:#162e29;color:#f2f5ee;padding:16px max(5vw,22px);display:flex;justify-content:space-between;align-items:center}
+header strong{font-size:21px;letter-spacing:-1px}a{color:inherit}header nav{display:flex;gap:22px;align-items:center}
+main{max-width:1120px;margin:46px auto;padding:0 24px}h1{font:normal clamp(42px,6vw,72px)/1.05 Georgia,serif;letter-spacing:-3px;margin:0 0 8px}
+.lead{color:#53665d;margin:0 0 32px}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+section{background:#fffef9;border:1px solid #d3dace;border-radius:12px;padding:24px}
+h2{font-size:20px;margin:0 0 16px}#chat{min-height:190px;max-height:43vh;overflow:auto}
+.turn{margin:0 0 14px;white-space:pre-wrap}.turn strong{display:block;color:#53665d;font-size:13px}
+button,textarea{font:inherit}button{cursor:pointer;border:1px solid #b7c9be;border-radius:7px;background:white;color:#173d30;padding:7px 11px}button:hover{background:#ecf3e9}button:disabled{opacity:.5}
+textarea{width:100%;padding:13px;border:1px solid #acbcb2;border-radius:8px;color:inherit;background:#fff;resize:vertical}
+.examples{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.primary{background:#1f5945;color:white;border:0;padding:9px 17px}.primary:hover{background:#154031}
+.actions{display:flex;gap:16px;align-items:center;margin-top:8px}#status{color:#4f6359}dl{display:grid;grid-template-columns:auto 1fr;gap:8px}dd{margin:0;text-align:right}ol{padding-left:20px}
+@media(max-width:760px){main{margin-top:28px}.grid{grid-template-columns:1fr}section{padding:16px}header nav{gap:10px}}
+</style></head><body>
+<header><strong>Parcel Desk</strong><nav><a href="/docs">API docs</a><button id="reset">New session</button></nav></header>
+<main><h1>Customer support</h1><p class="lead">Track a synthetic order, request a return, or change a delivery.</p>
+<div class="grid"><section><h2>Conversation</h2><div id="chat" role="log"></div>
+<div class="examples"><button data-msg="Track order 1042">Track 1042</button><button data-msg="Return the shirt on order 1042">Return a shirt</button><button data-msg="Refund order 1042 again">Check a repeat refund</button></div>
+<form><label for="msg">Your message</label><textarea id="msg" maxlength="1500" required rows="2"></textarea><div class="actions"><button class="primary" id="send">Send request</button><span role="status" id="status"></span></div></form></section>
+<section><h2>Decision receipt</h2><div id="receipt">Your next resolution will appear here.</div></section></div><p id="mode"></p></main>
+<script>
+const el=id=>document.getElementById(id);
+let retry=null,ready=false;
+async function api(path,options){const res=await fetch(path,options);const data=await res.json();if(!res.ok)throw Error(typeof data.detail==='string'?data.detail:'Request failed');return data}
+function busy(flag){el('send').disabled=flag||!ready;el('reset').disabled=flag}
+function line(by,content){const p=document.createElement('p');p.className='turn';const s=document.createElement('strong');s.textContent=by;p.append(s,document.createTextNode(content));el('chat').append(p);el('chat').scrollTop=el('chat').scrollHeight}
+async function start(){busy(true);try{await api('/demo/sessions',{method:'POST'});ready=true;retry=null;el('chat').replaceChildren();line('Parcel Desk','You have two synthetic orders, 1042 and 1043. How can I help?');el('receipt').textContent='Your next resolution will appear here.';el('status').textContent=''}catch(e){el('status').textContent=e.message}finally{busy(false)}}
+function receipt(r){const dl=document.createElement('dl');for(const [a,b] of Object.entries({Action:r.action,Amount:new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(r.amount_paise/100),Escalated:r.escalated?'Yes':'No',Policy:r.rule+' · v'+r.policy_version,Order:r.order_reference??'Unresolved'})){let t=document.createElement('dt'),v=document.createElement('dd');t.textContent=a;v.textContent=b;dl.append(t,v)}const ol=document.createElement('ol');for(const c of r.tool_calls){const li=document.createElement('li');li.textContent=c.tool;ol.append(li)}el('receipt').replaceChildren(dl,ol)}
+document.querySelector('form').onsubmit=async e=>{e.preventDefault();const message=el('msg').value.trim();if(!message||!ready)return;busy(true);el('status').textContent='Resolving…';if(!retry||retry.message!==message){retry={message,request_id:crypto.randomUUID()};line('You',message)}try{const r=await api('/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(retry)});line('Parcel Desk',r.reply);receipt(r);el('msg').value='';retry=null;el('status').textContent=''}catch(e){el('status').textContent=e.message}finally{busy(false)}};
+document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{el('msg').value=b.dataset.msg;el('msg').focus()});el('reset').onclick=start;
+api('/version').then(v=>el('mode').textContent='Interpreter · '+(v.backend==='baseline'?'Keyword baseline':v.model)).catch(()=>{});start();
+</script></body></html>
