@@ -67,6 +67,12 @@ def interpret(message, pending, backend):
         "Use pending context for follow-ups. A changed request supersedes the earlier intent. "
         "Copy only explicit order references and address text. Item is a product name or null. "
         "Use null units unless a quantity was requested. Mark damage only for reported damage. "
+        "Map a product return, reimbursement or money back to refund, even if the message is only 'Return' "
+        "and an order number. A request to redirect a parcel or change delivery address maps to address, "
+        "including when the customer still needs to give the new address. A request for another item maps "
+        "to replace. Whereabouts and delivery progress map to track. "
+        "Example: 'Return my shirt' -> intent refund, item shirt, reference null. "
+        "Example: 'Change the address on 2689' -> intent address, reference 2689, address null. "
         "Return only JSON matching this schema: "
         + json.dumps(Intent.model_json_schema())
     )
@@ -80,7 +86,13 @@ def interpret(message, pending, backend):
                 "stream": False,
                 "temperature": 0,
                 "max_tokens": 400,
-                "response_format": {"type": "json_object"},
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "SupportIntent",
+                        "schema": Intent.model_json_schema(),
+                    },
+                },
                 "chat_template_kwargs": {"enable_thinking": False},
                 "messages": [
                     {"role": "system", "content": prompt},
