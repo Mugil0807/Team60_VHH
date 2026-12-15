@@ -111,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Split the scenario pool into sealed and dev sets.")
     ap.add_argument("--pool", type=Path, default=REPO_ROOT / "scenarios" / "pool" / "pool_v1.jsonl")
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--sealed", type=int, default=60, help="number of sealed scenarios")
+    ap.add_argument("--sealed", type=int, default=90, help="number of sealed scenarios (90 keeps >=3 per tag)")
     ap.add_argument("--extra-rule-ids", default="")
     args = ap.parse_args(argv)
     extra = tuple(r.strip() for r in args.extra_rule_ids.split(",") if r.strip())

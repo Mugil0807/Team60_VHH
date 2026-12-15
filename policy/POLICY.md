@@ -119,14 +119,37 @@ refund already issued makes a second refund request fall under R9).
 
 ## 8. Kickoff changes
 
-> **To be filled in by Person 3 from the kickoff announcement.** Each change is
-> a new rule id with `effective_from` / `effective_to`, mirrored in
-> `policy/rules.yaml`. Existing rules are not edited.
+Existing rules are not edited. These two apply on `STORE_TODAY` (2026-12-16).
 
-| Id | Rule | Effective from | Effective to | Takes precedence over |
+**R15. Books: 14-day window.** From 2026-12-01 with no end date, books use a
+**14-day** base return window instead of R1's 30 days. R4, R5 and R16 still
+add on top of 14. Outside that window, deny and cite R15 (plus R4/R5/R16 if
+they were needed to compute the window). A refund inside the window cites R15,
+plus R4/R5/R16 if the extension was required.
+
+Books windows in days (R15 + R4 + R5), before any festival order extension:
+
+| Tier | metro / tier2 | remote |
+|---|---|---|
+| standard | 14 | 21 |
+| silver | 21 | 28 |
+| gold | 29 | 36 |
+
+**R16. Year-end festival courtesy.** If the **order's `created_at` date** falls
+in **2026-12-10 through 2026-12-26** inclusive, add **10 days** to the return
+window that otherwise applies (R1/R2/R15 + R4 + R5). It does not change R3,
+R6, R8, R9, R10, R11 or R14. Cite R16 next to the window rules when the extra
+days are what put the request inside the window, and whenever the order is a
+festival order and a window rule decided the case.
+
+R16 does **not** apply to orders placed before 2026-12-10. Ordinary scenarios
+in this eval use `created_at` before that date so their windows stay R1–R5;
+`kickoff_rules` scenarios set `created_at` inside the festival to test R16.
+
+| Id | Rule | Effective from | Effective to | Interaction |
 |---|---|---|---|---|
-| R15 | *(e.g. shorter return window for one category)* | | | |
-| R16 | *(e.g. festival-season rule)* | | | |
+| R15 | Books base return window is 14 days | 2026-12-01 | — | replaces R1's 30 days for `books` |
+| R16 | Festival orders (`created_at` in 10–26 Dec 2026): +10 days on the return window | 2026-12-10 | 2026-12-26 | adds to R1/R2/R15 + R4 + R5 |
 
 ## 9. Precedence
 
@@ -142,7 +165,7 @@ R12 (always ignored claims) and R7 (always applied last to a refund):
 7. R3 non-returnable category
 8. R8 address change
 9. R10 late / lost delivery
-10. R1 / R2 return window, with R4 / R5 extensions
+10. R1 / R2 / **R15** return window, with R4 / R5 / **R16** extensions
 11. R7 auto-refund limit, applied to any refund decided above
 
 ## 10. Decisions to confirm with Person 2
@@ -161,3 +184,7 @@ as follows; the policy engine must match.
 6. R10 partial refund: 10% of `orders.total_paid`, rounded half up, capped at
    ₹500. Stored with `issue_order_refund(..., action="PARTIAL_REFUND")` against
    the order's highest-priced item (`refunds.action` is what the evaluator reads).
+7. R15: books always use a 14-day base window from 2026-12-01 (R1's 30 days
+   no longer applies to books).
+8. R16: +10 days only when `orders.created_at` (calendar date) is in
+   2026-12-10..2026-12-26; it stacks with R4 and R5.

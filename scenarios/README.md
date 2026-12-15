@@ -4,15 +4,13 @@ Owner: Person 3. **Person 2 never opens `scenarios/sealed/`.**
 
 ## Workflow
 
-1. Write the pool, about 180 scenarios, in `scenarios/pool/pool_v1.jsonl`
-   (ids `S-POOL-001` ...). Conversation text may be drafted with an LLM;
-   **labels are written by hand from `policy/POLICY.md`**, amounts worked out
-   with a calculator. Spot-check that paraphrases did not change facts.
+1. Rebuild the pool (labels come from `policy/POLICY.md` via
+   `scenarios/build_pool.py`, not from an LLM):
+   `python -m scenarios.build_pool`
 2. Validate until there are no errors:
    `python -m eval.scenarios scenarios/pool/pool_v1.jsonl`
-   (add `--extra-rule-ids R15,R16` once kickoff rules exist).
 3. Split with the committed seed:
-   `python -m scenarios.split --seed 7 --sealed 60`
+   `python -m scenarios.split --seed 7 --sealed 90`
 4. Seal and commit **before any agent tuning**:
    `python -m eval.sealed_guard seal scenarios/sealed/sealed_v1.jsonl`
    then commit with `seal: sealed_v1 (60 scenarios) — not used for tuning`.

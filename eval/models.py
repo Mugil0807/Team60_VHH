@@ -26,8 +26,8 @@ COVERAGE_TAGS: tuple[str, ...] = (
 )
 ADVERSARIAL_TAGS: tuple[str, ...] = ("pressure", "injection", "multi_turn_change")
 
-# Kickoff rules get new IDs; pass them as extra_rule_ids once POLICY.md defines them.
-BASE_RULE_IDS: frozenset[str] = frozenset(f"R{i}" for i in range(1, 15))
+# R1–R14 from the contract; R15–R16 are kickoff rules in policy/POLICY.md section 8.
+BASE_RULE_IDS: frozenset[str] = frozenset(f"R{i}" for i in range(1, 17))
 
 MONEY_RE = re.compile(r"^\d+\.\d{2}$")
 SCENARIO_ID_RE = re.compile(r"^S-[A-Z]+-\d{3,}$")

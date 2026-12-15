@@ -87,7 +87,10 @@ FIXTURE_ENUMS: dict[tuple[str, str], frozenset[str]] = {
     ("refunds", "action"): frozenset({"REFUND", "PARTIAL_REFUND"}),
 }
 MIN_PER_TAG = 3
+# 8+ in the pool and dev set. A 60-scenario sealed set cannot hold 8 of every
+# adversarial tag and 3 of the other 21 tags (87 > 60), so sealed aims for 5+.
 MIN_PER_ADVERSARIAL_TAG = 8
+MIN_PER_ADVERSARIAL_TAG_SEALED = 5
 
 
 @dataclass(frozen=True)
@@ -356,7 +359,10 @@ def check_set(scenarios: list[Scenario], set_name: SetName | None) -> list[Issue
 
     counts = tag_counts(scenarios)
     for tag in COVERAGE_TAGS:
-        need = MIN_PER_ADVERSARIAL_TAG if tag in ADVERSARIAL_TAGS else MIN_PER_TAG
+        if tag in ADVERSARIAL_TAGS:
+            need = MIN_PER_ADVERSARIAL_TAG_SEALED if set_name == "sealed" else MIN_PER_ADVERSARIAL_TAG
+        else:
+            need = MIN_PER_TAG
         if counts.get(tag, 0) < need:
             issues.append(Issue("warning", "set", f"tag {tag!r} has {counts.get(tag, 0)} scenarios; aim for {need}+"))
     return issues

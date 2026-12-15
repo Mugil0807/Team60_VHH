@@ -65,10 +65,10 @@ def test_contract_conventions(scenario_dict, write_jsonl, expected, fragment):
 
 
 def test_kickoff_rule_ids_can_be_allowed(scenario_dict, write_jsonl):
-    scenario_dict["expected"]["rule_ids"] = ["R1", "R15"]
+    scenario_dict["expected"]["rule_ids"] = ["R1", "R99"]
     path = write_jsonl([scenario_dict])
     assert not load_scenarios(path).ok
-    assert load_scenarios(path, extra_rule_ids=["R15"]).ok
+    assert load_scenarios(path, extra_rule_ids=["R99"]).ok
 
 
 def test_over_limit_refund_without_r7_warns(scenario_dict, write_jsonl):
