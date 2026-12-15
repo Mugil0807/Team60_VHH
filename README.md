@@ -1,4 +1,4 @@
-# Team60_VHH · Parcel Desk
+# Team60_VHH 
 
 A customer support resolution agent for the Track C synthetic online store. A browser conversation runs through NVIDIA hosted inference, customer-scoped PostgreSQL lookups and a numbered refund policy. The customer receives a reply, an action receipt and the list of tools that ran. Replaying an eligible ₹799 refund leaves exactly one payment.
 
