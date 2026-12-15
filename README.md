@@ -62,6 +62,36 @@ is compared with a paired McNemar test. Details: [docs/evaluation.md](docs/evalu
 
 Architecture: [docs/architecture.md](docs/architecture.md).
 
+## Data layer
+
+**Why PostgreSQL.** The agent moves money, and every query is a keyed lookup on a few rows
+(one customer's orders, one order's items). That needs atomic multi-row writes, row locks,
+and constraints the database enforces itself, which a document store makes you rebuild by hand.
+The two document-shaped parts (transcripts, agent traces) live in `JSONB`.
+
+**Key constraints** (full list: [docs/data-model.md](docs/data-model.md#3-constraints-and-what-each-one-prevents)):
+
+- `refund_not_above_paid`: `0 <= refunded_amount <= unit_price * qty` on `order_items`, the last defence against over-refunding.
+- `UNIQUE(idempotency_key)` on refunds, replacements and escalations, so a retry cannot act twice.
+- `SELECT ... FOR UPDATE` on the item row, so two simultaneous refunds cannot both pass the "does it fit" check (`tests/test_concurrency.py`).
+- `CHECK` on ids, tiers, regions, categories and shipment dates; `NUMERIC(12,2)` for all money.
+
+**Indexes** (migration `004_indexes.sql`; plans in [db/explain/](db/explain/), single runs on a dev laptop, 200k orders):
+
+| Query | Index | Before | After |
+|---|---|---|---|
+| `find_orders` (customer's latest orders) | `orders(customer_id, created_at DESC)` | 18.8 ms | 1.0 ms |
+| `get_order` items | `order_items(order_id)` | 29.3 ms | 0.7 ms |
+| `get_refunds` (R9 check) | `refunds(order_item_id)` | 6.1 ms | 0.46 ms |
+| `count_recent_refunds` (R11, uses all three) | the three above | 85.4 ms | 3.5 ms |
+
+Order by id and shipment by order were already covered by the primary key and a `UNIQUE`
+constraint. An index on `refunds(created_at)` was tested and not kept, because the planner ignored it.
+Details, migration history and the partitioning design (not built) are in [docs/data-model.md](docs/data-model.md).
+
+**Docker on Windows.** Host Python often cannot load the PostgreSQL driver, so run migrations,
+the loader and tests through `docker compose` ([runbook](docs/runbook.md#first-time-setup-from-a-fresh-clone-windows-powershell)).
+
 ## LLM providers and offline mode
 
 The agent talks to hosted models through the OpenAI-compatible client in `app/llm/`
@@ -90,7 +120,7 @@ See [docs/limitations.md](docs/limitations.md).
 
 | Member | Area |
 |---|---|
-| Mugil0807 (Person 1) | data generator, schema, indexes, transactions, write tools, Docker |
+| Mugil0807 (Person 1) | schema and migrations, seeded generator and loader, transactional write tools, indexes with EXPLAIN evidence, concurrency test, Docker setup, DATA.md, data-model and runbook docs |
 | Yashyashwanth07 (Person 2) | agent, LLM client, policy engine, guardrails, baseline |
 | T-ROHITH-BALAJI (Person 3) | policy document, scenarios and sealed set, evaluation framework, API, tests infrastructure, docs |
 
