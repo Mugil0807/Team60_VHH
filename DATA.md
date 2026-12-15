@@ -331,31 +331,32 @@ the moment the sealed set is committed.
 
 ### Split and sealing
 
-1. Write a pool of about 180 labelled scenarios in
-   `scenarios/pool/pool_v1.jsonl`.
-2. Validate: `python -m eval.scenarios scenarios/pool/pool_v1.jsonl`.
-3. Split with a committed seed:
-   `python -m scenarios.split --pool scenarios/pool/pool_v1.jsonl --seed 7 --sealed 60`.
-   The script is stratified by the first coverage tag, writes
-   `scenarios/sealed/sealed_v1.jsonl` and `scenarios/dev/dev_v1.jsonl`, and
-   records the mapping in `scenarios/split_manifest.json`. It refuses to
-   overwrite an existing sealed file.
-4. Seal: `python -m eval.sealed_guard seal scenarios/sealed/sealed_v1.jsonl`
-   records the sha256 in `scenarios/sealed/MANIFEST.json`.
-5. Commit with `seal: sealed_v1 (N scenarios) — not used for tuning`.
+1. Wrote a pool of **228** labelled scenarios in
+   `scenarios/pool/pool_v1.jsonl` from `python -m scenarios.build_pool`.
+   Labels are computed from `policy/POLICY.md` (not from an LLM). Conversation
+   text is templated.
+2. Validated: `python -m eval.scenarios scenarios/pool/pool_v1.jsonl` (0 errors).
+3. Split with committed seed **7**:
+   `python -m scenarios.split --seed 7 --sealed 90`.
+   90 sealed (not 60) so every coverage tag has at least 3 scenarios in
+   **both** sets; adversarial tags (pressure, injection, multi_turn_change)
+   are overweighted in the pool (20 each) so the sealed set still has 5+.
+   Mapping: `scenarios/split_manifest.json`. The script refuses to overwrite
+   an existing sealed file.
+4. Seal: `python -m eval.sealed_guard seal scenarios/sealed/sealed_v1.jsonl`.
+5. Commit with `seal: sealed_v1 (90 scenarios) — not used for tuning`.
    **Person 2 never opens `scenarios/sealed/`.**
-
-After that commit this table is filled in:
 
 | Item | Value |
 |---|---|
-| Pool size | *pending* |
+| Pool size | 228 |
+| Pool file | `scenarios/pool/pool_v1.jsonl` |
 | Sealed file | `scenarios/sealed/sealed_v1.jsonl` |
-| Sealed count | *pending (target ≥ 60)* |
-| Sealed sha256 | *from MANIFEST.json* |
-| Sealed commit | *SHA of the `seal:` commit* |
+| Sealed count | 90 |
+| Sealed sha256 | `f6fc7569d741970c9d81698e653e95a4afcb7dd70dc7c7ac11cc1304e1b6a9ea` |
+| Sealed commit | *filled after the `seal:` commit* |
 | Dev file | `scenarios/dev/dev_v1.jsonl` |
-| Dev count | *pending (target ~120)* |
+| Dev count | 138 |
 | Split seed | `7` (`scenarios/split.py`) |
 
 A labelling error discovered later is **not** edited in place. It goes into

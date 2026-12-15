@@ -1,0 +1,9 @@
+{
+  "files": {
+    "sealed_v1.jsonl": {
+      "scenarios": 90,
+      "sealed_at": "2026-12-15T09:24:37+00:00",
+      "sha256": "f6fc7569d741970c9d81698e653e95a4afcb7dd70dc7c7ac11cc1304e1b6a9ea"
+    }
+  }
+}
