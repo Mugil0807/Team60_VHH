@@ -88,6 +88,23 @@ Sealed set: seal with `python -m eval.sealed_guard seal scenarios/sealed/sealed_
 right after `python -m scenarios.split`, then commit. Every sealed run is logged in
 `eval/sealed_runs.jsonl`; a second run of the same mode needs `--rerun-reason "..."`.
 
+## Web UI (frontend)
+
+The chat UI is a React + TypeScript + Tailwind app in `frontend/`. The API serves its **built**
+files from `app/api/static/` at `http://localhost:8000/`, and those built files are committed, so
+running or deploying the API needs no Node. Node is only needed to change the UI:
+
+```powershell
+cd frontend
+npm install
+npm run dev      # Vite dev server with hot reload; proxies /v1, /health, /version to the API on :8000
+npm run build    # writes the production build straight into ../app/api/static (replaces its contents)
+```
+
+After `npm run build`, commit the new `app/api/static/` files together with the `frontend/` change,
+otherwise the served UI is stale. If `app/api/static/index.html` is missing, `/` falls back to the
+older single-file page `app/api/ui.html`.
+
 ## Troubleshooting
 
 | Symptom | Fix |
