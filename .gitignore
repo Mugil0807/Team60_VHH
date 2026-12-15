@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-ci/
 venv/
 data/out/
 .pytest_cache/

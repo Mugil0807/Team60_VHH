@@ -195,9 +195,11 @@ def reset_fixtures() -> None:
        is subtracted BEFORE the refund rows are deleted, because the subtraction reads them.
     """
     with transaction() as conn:
-        # undo the running totals of ISSUED eval refunds (pending/rejected never touched the total)
+        # undo the running totals of ISSUED eval refunds (pending/rejected never touched the total).
+        # LEAST keeps refunded_amount >= 0 when a test inserted refunds without updating the total.
+        # Clamp is a cleanup safety net; tests that insert issued refunds should also update refunded_amount.
         conn.execute(
-            "UPDATE order_items i SET refunded_amount = i.refunded_amount - e.total"
+            "UPDATE order_items i SET refunded_amount = i.refunded_amount - LEAST(i.refunded_amount, e.total)"
             "  FROM (SELECT order_item_id, sum(amount) AS total FROM refunds"
             "         WHERE conversation_id LIKE 'eval-%' AND status = 'issued'"
             "         GROUP BY order_item_id) e"

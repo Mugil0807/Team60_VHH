@@ -50,7 +50,7 @@ is compared with a paired McNemar test. Details: [docs/evaluation.md](docs/evalu
 
 ## How it works
 
-- **Policy**: 14 numbered rules with a fixed precedence, in
+- **Policy**: 16 numbered rules (R1–R16) with a fixed precedence, in
   [policy/POLICY.md](policy/POLICY.md) and [policy/rules.yaml](policy/rules.yaml).
   Tools are specified in [policy/TOOLS.md](policy/TOOLS.md).
 - **Agent** (`app/agent/`, Person 2): extraction → resolution → read tools →
@@ -102,14 +102,17 @@ the loader and tests through `docker compose` ([runbook](docs/runbook.md#first-t
 
 ## LLM providers and offline mode
 
-The agent talks to hosted models through the OpenAI-compatible client in `app/llm/`
-(settings in `app/config.py`, copy the keys from `.env.example`):
+The agent talks to hosted models through the OpenAI-compatible client in
+`app/llm/` (settings in `app/config.py`). Copy `.env.example` to `.env` and
+fill in keys if you want live calls; leave them blank if you use offline mode.
 
-- `LLM_PROVIDERS=nvidia,groq` is the fallback order; each provider reads
-  `<NAME>_API_KEY`, `<NAME>_BASE_URL` and `<NAME>_MODEL`. Keys stay server-side in `.env`.
+- `LLM_PROVIDERS=nvidia,groq` is the fallback order. Each provider reads
+  `<NAME>_API_KEY`, `<NAME>_BASE_URL` and `<NAME>_MODEL`. Keys stay in `.env`
+  and are never sent to the browser.
 - `LLM_OFFLINE=1` replays responses from the committed cache in `LLM_CACHE_DIR`
   (default `eval/llm_cache`), so tests and demos need no key or network.
-- `STORE_TODAY` and `REFUND_AUTO_LIMIT` drive the policy maths (never the wall clock).
+- `STORE_TODAY` and `REFUND_AUTO_LIMIT` drive the policy maths (never the wall
+  clock).
 
 AI tool usage and corrections are recorded in [AI_USAGE.md](AI_USAGE.md).
 

@@ -7,4 +7,8 @@ collect_ignore: list[str] = []
 try:
     import psycopg  # noqa: F401
 except ImportError:
-    collect_ignore += ["test_write_tools.py", "test_reset_and_migrations.py"]
+    collect_ignore += [
+        "test_write_tools.py",
+        "test_reset_and_migrations.py",
+        "test_concurrency.py",
+    ]

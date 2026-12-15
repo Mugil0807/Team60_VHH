@@ -10,7 +10,10 @@ WORKDIR /app
 
 # Install dependencies first so this layer is cached until requirements.txt changes.
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+# PIP_INSTALL_ARGS is empty in CI. Local SSL-intercept networks can pass
+# --build-arg PIP_INSTALL_ARGS="--trusted-host pypi.org --trusted-host files.pythonhosted.org"
+ARG PIP_INSTALL_ARGS=
+RUN pip install ${PIP_INSTALL_ARGS} -r requirements.txt
 
 # The repo is bind-mounted over /app by docker-compose (live code edits, no rebuild).
 # This COPY is only so the image also works standalone (e.g. a deploy build).
