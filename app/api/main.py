@@ -167,6 +167,8 @@ def health(ping: Callable[[], bool] | None = Depends(get_ping)) -> HealthOut:
 def commit_sha() -> str:
     if os.getenv("GIT_SHA"):
         return os.environ["GIT_SHA"]
+    if os.getenv("RENDER_GIT_COMMIT"):
+        return os.environ["RENDER_GIT_COMMIT"][:7]
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT,
                              capture_output=True, text=True, timeout=5, check=True)
@@ -216,6 +218,44 @@ def sample_customers(
         return _plain(fetch_all(_SAMPLE_CUSTOMERS_SQL))
     except Exception:  # noqa: BLE001
         return []
+
+
+_CUSTOMER_ORDERS_SQL = """
+SELECT o.order_id, o.created_at, o.total_paid,
+       s.status AS shipment_status, s.promised_by, s.delivered_at,
+       COALESCE(
+         (SELECT json_agg(json_build_object(
+            'order_item_id', oi.order_item_id,
+            'name', oi.name,
+            'category', oi.category,
+            'unit_price', oi.unit_price,
+            'qty', oi.qty,
+            'refunded_amount', oi.refunded_amount,
+            'in_stock', oi.in_stock,
+            'is_opened', oi.is_opened
+          ) ORDER BY oi.order_item_id)
+          FROM order_items oi WHERE oi.order_id = o.order_id),
+         '[]'::json
+       ) AS items
+FROM orders o
+LEFT JOIN shipments s ON s.order_id = o.order_id
+WHERE o.customer_id = %s
+ORDER BY o.created_at DESC
+LIMIT 6
+"""
+
+
+@app.get("/v1/customers/{customer_id}/orders")
+def customer_orders(
+    customer_id: str = PathParam(pattern=CUSTOMER_ID),
+    fetch_all: Callable[..., list[dict]] | None = Depends(get_fetch_all),
+) -> list[dict[str, Any]]:
+    if fetch_all is None:
+        raise HTTPException(503, "database is not available")
+    try:
+        return _plain(fetch_all(_CUSTOMER_ORDERS_SQL, (customer_id,)))
+    except Exception:  # noqa: BLE001
+        raise HTTPException(503, "database is not available") from None
 
 
 @app.get("/version", response_model=VersionOut)

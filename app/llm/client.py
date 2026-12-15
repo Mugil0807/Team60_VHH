@@ -152,8 +152,10 @@ def _call_providers(messages: list[dict[str, str]], *, json_mode: bool, purpose:
                     "model": cfg.model,
                     "messages": messages,
                     "temperature": 0,
-                    "max_tokens": 512,
+                    "max_tokens": 1024,
                 }
+                if cfg.name == "nvidia":
+                    kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
                 if json_mode:
                     kwargs["response_format"] = {"type": "json_object"}
                 resp = client.chat.completions.create(**kwargs)
