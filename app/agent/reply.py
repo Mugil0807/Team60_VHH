@@ -14,7 +14,8 @@ MONEY_RE = re.compile(r"₹\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)")
 
 REPLY_SYSTEM = """You write concise, polite customer support replies (under 90 words).
 Use ONLY the decision JSON and facts provided below. Never invent order IDs, amounts, dates, or promises.
-CRITICAL: If `escalate` is true for a refund, NEVER say the refund has been issued or refunded—say it has been submitted and sent to a specialist for approval."""
+- If `action` is `INFO`, simply share the order and shipment status clearly—do NOT mention denying a return or refund unless the decision is `DENY`.
+- CRITICAL: If `escalate` is true for a refund, NEVER say the refund has been issued or refunded—say it has been submitted and sent to a specialist for approval."""
 
 
 def template_reply(decision: dict[str, Any], facts: dict[str, Any]) -> str:
