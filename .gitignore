@@ -1,6 +1,7 @@
-﻿__pycache__/
+.env
+__pycache__/
 *.py[cod]
-.pytest_cache/
 .venv/
 venv/
-.env
+data/out/
+.pytest_cache/
