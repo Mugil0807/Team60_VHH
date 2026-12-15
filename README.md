@@ -18,8 +18,9 @@ make eval                   # dev set, hybrid and baseline, writes eval/reports/
 make serve                  # API on http://localhost:8000  (OpenAPI docs at /docs)
 ```
 
-On Windows machines where host Python cannot load the PostgreSQL driver, every
-command can run in the `app` container; see [docs/runbook.md](docs/runbook.md).
+`make` is not installed on most Windows machines, and host Python often cannot load the
+PostgreSQL driver. The exact `docker compose` command sequence for a fresh clone (no make,
+no host Python) is in [docs/runbook.md](docs/runbook.md#first-time-setup-from-a-fresh-clone-windows-powershell).
 
 ## Results
 

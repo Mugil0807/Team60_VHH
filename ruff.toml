@@ -1,0 +1,4 @@
+# CI lint gate: the classic correctness rules only (pyflakes + pycodestyle errors).
+# Pinned in the workflow because newer ruff versions enable far more rules by default.
+[lint]
+select = ["E4", "E7", "E9", "F"]

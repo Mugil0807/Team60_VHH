@@ -31,5 +31,8 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      # ruff is pinned: newer releases enable many more default rules. Rules live in ruff.toml.
+      - run: pip install ruff==0.17.7
+      - run: ruff check .
       - run: python -m app.db migrate
       - run: python -m pytest -q -rs --tb=short

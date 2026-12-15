@@ -1,5 +1,42 @@
 # Runbook
 
+## First-time setup from a fresh clone (Windows, PowerShell)
+
+Needs only Git and Docker Desktop. No host Python, no `make`, no venv. Every Python
+command runs in the `app` container (see the next section for why).
+
+```powershell
+git clone https://github.com/Mugil0807/Team60_VHH.git
+cd Team60_VHH
+cp .env.example .env                              # LLM keys are optional; set LLM_OFFLINE=1 to use the committed cache
+docker compose build app                          # once, and again only when requirements.txt changes
+docker compose up -d --wait db                    # Postgres 16, waits for the healthcheck
+docker compose run --rm app python -m app.db migrate
+docker compose run --rm app python -m app.db ping           # expect: db ok
+docker compose run --rm app python -m data.generate_store --seed 42   # writes data/out/*.csv (50k customers / 200k orders)
+docker compose run --rm app python -m data.load_store --reset         # loads the CSVs into Postgres
+docker compose run --rm -e EVAL_DB_TESTS=1 app python -m pytest -q    # all tests incl. PostgreSQL ones; expect 175 passed
+```
+
+The `make` targets in the README (`make setup`, `make test-db`, ...) run exactly these
+commands. On Windows `make` is usually not installed, so use the commands above.
+
+`EVAL_DB_TESTS=1` is needed for the database tests; without it they are skipped.
+Run `data.load_store --reset` before the tests (several tests read the generated store
+and skip if it is empty).
+
+### Running a second copy side by side (different project name and port)
+
+Useful to check that the docs work without touching your running database:
+
+```powershell
+$env:COMPOSE_PROJECT_NAME = "vhh_fresh"           # separate containers, network and volume
+# in .env: POSTGRES_PORT=5433  (host port only; inside Docker the app always uses db:5432)
+```
+
+Then run the same commands. Clean up when done: `docker compose down -v`
+(removes the containers and the `pgdata` volume of that project only).
+
 ## Windows note: run Python through Docker
 
 On some Windows machines an **Application Control policy** blocks unsigned DLLs
@@ -23,7 +60,9 @@ Notes:
 - The repo is bind-mounted at `/app`, so code edits are live; rebuild only when
   `requirements.txt` changes (`docker compose build app`).
 - Inside the container `DATABASE_URL` uses host `db` (set in `docker-compose.yml`),
-  not `localhost`. From the host, Postgres is still on `localhost:5432`.
+  not `localhost`. From the host, Postgres is on `localhost:${POSTGRES_PORT}` (5432 by
+  default); if you change `POSTGRES_PORT`, change the port in `DATABASE_URL` in `.env` too
+  (only host tools such as psql use that value).
 - Requirements stay pinned for **Python 3.11** (numpy 1.26.4, psycopg 3.2.3).
   A local `.venv` on Python 3.14 is **not used**: those pins have no 3.14 wheels.
 - Seeded data depends on the numpy version, so always generate inside the

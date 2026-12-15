@@ -1,7 +1,6 @@
 services:
   db:
     image: postgres:16
-    container_name: trackc-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-support}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-support}
@@ -19,7 +18,6 @@ services:
   # Run Python through this service: docker compose run --rm app python -m app.db migrate
   app:
     build: .
-    image: trackc-app
     working_dir: /app
     volumes:
       - .:/app

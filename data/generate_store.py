@@ -147,9 +147,9 @@ def gen_customers(rng, n: int, today_ts: int) -> dict:
     nums = ID_BASE + np.arange(n)
     return {
         "id": [f"C{x}" for x in nums],
-        "name": [f"{FIRST[f]} {LAST[l]}" for f, l in zip(first, last)],
+        "name": [f"{FIRST[f]} {LAST[ln]}" for f, ln in zip(first, last)],
         # the id number in the email makes it unique (the table has UNIQUE(email))
-        "email": [f"{FIRST[f]}.{LAST[l]}.{x}@example.com".lower() for f, l, x in zip(first, last, nums)],
+        "email": [f"{FIRST[f]}.{LAST[ln]}.{x}@example.com".lower() for f, ln, x in zip(first, last, nums)],
         "tier": tier, "region": region, "created": created,
     }
 
