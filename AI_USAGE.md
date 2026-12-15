@@ -12,6 +12,8 @@
 
 ## Tools: Claude Code (VS Code extension), Claude (claude.ai) for planning and reviews.
 
+## From Mugil - Data layer:
+
 1. **Wrong environment assumptions.** The agent pinned numpy 1.26.4 / psycopg-binary 3.2.3 and tried to run them on the host's Python 3.14, where no wheels exist; the host's Application Control policy also blocked psycopg's bundled libpq DLL. Caught when `python -m app.db migrate` failed with "DLL load failed". Fix: moved all Python into a python:3.11-slim Docker service so the pins hold and the policy no longer applies.
 
 2. **Silent reproducibility risk.** The generator used numpy's default_rng(42), but numpy does not guarantee identical streams across versions, so teammates on a different numpy would have generated different data from the same seed. Caught while reviewing the setup output. Fix: data is always generated inside the container (pinned numpy); verified with identical file hashes across two runs.
