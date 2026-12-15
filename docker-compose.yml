@@ -18,7 +18,10 @@ services:
 
   # Run Python through this service: docker compose run --rm app python -m app.db migrate
   app:
-    build: .
+    build:
+      context: .
+      args:
+        PIP_INSTALL_ARGS: ${PIP_INSTALL_ARGS:-}
     image: trackc-app
     working_dir: /app
     volumes:

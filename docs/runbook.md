@@ -21,7 +21,12 @@ docker compose run --rm app python -m data.load_store --reset
 
 Notes:
 - The repo is bind-mounted at `/app`, so code edits are live; rebuild only when
-  `requirements.txt` changes (`docker compose build app`).
+  `requirements.txt` changes (`docker compose build app`). After that, apply
+  migrations: `docker compose run --rm app python -m app.db migrate`.
+  PostgreSQL integration tests: `make test-db` (sets `EVAL_DB_TESTS=1`).
+- If `docker compose build app` fails with `CERTIFICATE_VERIFY_FAILED`, pip
+  cannot see PyPI's TLS cert (common on some Windows networks). Rebuild with:
+  `$env:PIP_INSTALL_ARGS='--trusted-host pypi.org --trusted-host files.pythonhosted.org'; docker compose build app`
 - Inside the container `DATABASE_URL` uses host `db` (set in `docker-compose.yml`),
   not `localhost`. From the host, Postgres is still on `localhost:5432`.
 - Requirements stay pinned for **Python 3.11** (numpy 1.26.4, psycopg 3.2.3).
