@@ -229,7 +229,7 @@ and cached re-runs are free.
 code decides" argument, the data flow of one turn, the failure handling
 (fallback, cache, template replies), and why there's no RAG in the decision
 path (rule IDs must be deterministic; retrieval adds variance and buys nothing
-when the policy is 14 rules).
+when the policy is 16 rules).
 
 **`AI_USAGE.md`**: tools used by each person, plus at least 3 real cases where
 the coding agent was wrong and how you caught it. Collect them all day from

@@ -62,9 +62,9 @@ Turn numbers: `agent_actions.turn` is NOT NULL. Pass `turn=` starting at 1.
 
 ## 4. Policy (must match `policy/POLICY.md` and `policy/rules.yaml`)
 
-Rule ids R1–R14, precedence:
+Rule ids R1–R16, precedence:
 
-`R13 → R14 → R12 (ignore) → R9 → R11 → R6 → R3 → R8 → R10 → R1/R2 + R4/R5 → R7 last`
+`R13 → R14 → R12 (ignore) → R9 → R11 → R6 → R3 → R8 → R10 → R15 → R1/R2 → R4/R5 → R16 → R7 last` (matches `precedence` in `policy/rules.yaml`)
 
 Decisions already taken in POLICY.md section 10 (do not relitigate):
 

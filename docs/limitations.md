@@ -11,7 +11,7 @@
 - **Labels from one person's reading of the policy.** Scenarios are labelled
   by hand by Person 3; a misreading becomes a label error. Fixes are logged in
   `docs/evaluation.md` and never applied silently to the sealed set.
-- **A small policy.** 14 rules plus kickoff changes. Real returns policies
+- **A small policy.** 16 rules (R1–R16). Real returns policies
   have far more exceptions.
 - **Contract ambiguities decided by us.** Day counting, the R7 per-order
   limit, and R9 after a partial refund are decided in `policy/POLICY.md`

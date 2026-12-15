@@ -190,7 +190,7 @@ healthcheck; migrations out of order).
 
 **`docs/limitations.md`**: be honest. For example: English only; synthetic data
 lacks real customer language; the item matcher is token-based; the policy is
-14 rules, and real ones are messier; the LLM provider's free tier limits
+16 rules, and real ones are messier; the LLM provider's free tier limits
 throughput; the sealed set is small (60), so ±6% is noise.
 
 **`DATA.md`**: add the section on how the scenarios were written, labelled,
