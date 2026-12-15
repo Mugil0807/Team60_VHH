@@ -354,21 +354,35 @@ def decide(extraction: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any]:
         )
 
     windows = params.get("windows_days", {})
-    base_rule = "R2" if category == "electronics" else "R1"
-    base_window = int(
-        windows.get("electronics", 15) if category == "electronics" else windows.get("default", 30)
-    )
+    if category == "electronics":
+        base_rule = "R2"
+        base_window = int(windows.get("electronics", 15))
+    elif category == "books" and today >= date(2026, 12, 1):
+        base_rule = "R15"
+        base_window = int(windows.get("books", 14))
+    else:
+        base_rule = "R1"
+        base_window = int(windows.get("default", 30))
+
     tier = customer.get("tier", "standard")
     region = customer.get("region", "metro")
     tier_ext = int(params.get("tier_extension_days", {}).get(tier, 0))
     region_ext = int(params.get("region_extension_days", {}).get(region, 0))
-    total_window = base_window + tier_ext + region_ext
+
+    order_created = _to_date(order.get("created_at"))
+    festival_ext = 0
+    if order_created is not None and date(2026, 12, 10) <= order_created <= date(2026, 12, 26):
+        festival_ext = 10
+
+    total_window = base_window + tier_ext + region_ext + festival_ext
 
     applied_rules = [*prefix_rules, base_rule]
     if tier_ext > 0:
         applied_rules.append("R4")
     if region_ext > 0:
         applied_rules.append("R5")
+    if festival_ext > 0:
+        applied_rules.append("R16")
 
     if days_since_delivery is not None and days_since_delivery > total_window:
         return _decision(

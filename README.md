@@ -6,7 +6,7 @@ The **LLM understands** the message, **deterministic code decides** from a
 numbered policy, **guardrails check** the decision, and **one database
 transaction** carries out the action together with its audit-log row.
 
-Deployed URL: *none yet*.
+Deployed URL: https://team60-vhh-api.onrender.com
 
 ## Quick start
 
