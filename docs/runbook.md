@@ -28,3 +28,29 @@ Notes:
   A local `.venv` on Python 3.14 is **not used**: those pins have no 3.14 wheels.
 - Seeded data depends on the numpy version, so always generate inside the
   container to get identical data for `--seed 42` on every machine.
+
+## Test, evaluate, serve (Person 3)
+
+```powershell
+make test                     # unit tests (no database needed)
+make test-db                  # plus the PostgreSQL integration tests, in the container
+make validate                 # validate dev + sealed scenario files, verify the sealed hash
+make eval                     # dev set: hybrid, baseline, comparison -> eval/reports/
+make eval-sealed              # sealed set, ONCE, after the code freeze
+make serve                    # API on http://localhost:8000, docs at /docs
+```
+
+Sealed set: seal with `python -m eval.sealed_guard seal scenarios/sealed/sealed_v1.jsonl`
+right after `python -m scenarios.split`, then commit. Every sealed run is logged in
+`eval/sealed_runs.jsonl`; a second run of the same mode needs `--rerun-reason "..."`.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `NOT INTEGRATED: app.agent.orchestrator ...` from `eval.run_eval` | Person 2's `handle_turn` is not on this branch yet |
+| `NOT INTEGRATED: app.db ...` | install requirements, or run through the container (`RUN` in the Makefile) |
+| `REFUSED: ... changed after sealing` | the sealed file was edited; restore it from git, put fixes in `sealed_v1_fix.jsonl` |
+| `/health` returns `"db": "fail"` | `make up`, wait for the healthcheck, check `DATABASE_URL` |
+| LLM 429 / timeouts | Person 2's LLM client moves to the next provider in `LLM_PROVIDERS`; for re-runs use `LLM_OFFLINE=1` with the committed cache |
+| migrations out of order | `python -m app.db migrate` applies files in name order, each once; check `schema_migrations` |
