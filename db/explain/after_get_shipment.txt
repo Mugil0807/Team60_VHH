@@ -1,0 +1,15 @@
+-- query: get_shipment
+-- phase: after (STORE_TODAY=2026-12-16)
+-- SELECT * FROM shipments WHERE order_id = 'O1192230' 
+
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using shipments_order_id_key on shipments  (cost=0.42..8.44 rows=1 width=80) (actual time=0.050..0.051 rows=1 loops=1)
+   Index Cond: (order_id = 'O1192230'::text)
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=106
+ Planning Time: 0.396 ms
+ Execution Time: 0.108 ms
+(7 rows)
+

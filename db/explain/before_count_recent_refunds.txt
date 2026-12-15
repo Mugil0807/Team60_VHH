@@ -1,0 +1,37 @@
+-- query: count_recent_refunds
+-- phase: before (STORE_TODAY=2026-12-16)
+-- SELECT count(*) FROM refunds r JOIN order_items i ON i.order_item_id = r.order_item_id JOIN orders o ON o.order_id = i.order_id WHERE o.customer_id = 'C1027923' AND r.created_at >= DATE '2026-12-16' - 90 
+
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=8779.82..8779.83 rows=1 width=8) (actual time=80.056..85.200 rows=1 loops=1)
+   Buffers: shared hit=31234
+   ->  Gather  (cost=1754.72..8779.82 rows=1 width=0) (actual time=65.728..85.190 rows=8 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=31234
+         ->  Nested Loop  (cost=754.72..7779.72 rows=1 width=0) (actual time=48.840..76.057 rows=3 loops=3)
+               Buffers: shared hit=31234
+               ->  Hash Join  (cost=754.30..6499.13 rows=2719 width=9) (actual time=26.311..41.032 rows=2176 loops=3)
+                     Hash Cond: (i.order_item_id = r.order_item_id)
+                     Buffers: shared hit=5116
+                     ->  Parallel Seq Scan on order_items i  (cost=0.00..5059.76 rows=131576 width=18) (actual time=0.008..11.830 rows=105261 loops=3)
+                           Buffers: shared hit=3744
+                     ->  Hash  (cost=672.74..672.74 rows=6525 width=9) (actual time=4.950..4.951 rows=6529 loops=3)
+                           Buckets: 8192  Batches: 1  Memory Usage: 326kB
+                           Buffers: shared hit=1272
+                           ->  Seq Scan on refunds r  (cost=0.00..672.74 rows=6525 width=9) (actual time=2.253..3.662 rows=6529 loops=3)
+                                 Filter: (created_at >= '2026-09-17'::date)
+                                 Rows Removed by Filter: 13370
+                                 Buffers: shared hit=1272
+               ->  Index Scan using orders_pkey on orders o  (cost=0.42..0.47 rows=1 width=9) (actual time=0.016..0.016 rows=0 loops=6529)
+                     Index Cond: (order_id = i.order_id)
+                     Filter: (customer_id = 'C1027923'::text)
+                     Rows Removed by Filter: 1
+                     Buffers: shared hit=26118
+ Planning:
+   Buffers: shared hit=281
+ Planning Time: 1.724 ms
+ Execution Time: 85.372 ms
+(29 rows)
+

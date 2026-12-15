@@ -1,0 +1,27 @@
+-- query: find_orders
+-- phase: before (STORE_TODAY=2026-12-16)
+-- SELECT order_id, created_at, total_paid FROM orders WHERE customer_id = 'C1007317' ORDER BY created_at DESC LIMIT 10 
+
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4142.62..4142.97 rows=3 width=22) (actual time=15.280..18.598 rows=10 loops=1)
+   Buffers: shared hit=1709
+   ->  Gather Merge  (cost=4142.62..4142.97 rows=3 width=22) (actual time=15.278..18.594 rows=10 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1709
+         ->  Sort  (cost=3142.61..3142.62 rows=3 width=22) (actual time=12.028..12.032 rows=7 loops=2)
+               Sort Key: created_at DESC
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=1709
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..3142.59 rows=3 width=22) (actual time=1.557..11.777 rows=9 loops=2)
+                     Filter: (customer_id = 'C1007317'::text)
+                     Rows Removed by Filter: 99991
+                     Buffers: shared hit=1672
+ Planning:
+   Buffers: shared hit=83
+ Planning Time: 0.639 ms
+ Execution Time: 18.782 ms
+(19 rows)
+

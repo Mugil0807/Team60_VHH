@@ -1,0 +1,33 @@
+-- query: count_recent_refunds
+-- phase: after (STORE_TODAY=2026-12-16)
+-- SELECT count(*) FROM refunds r JOIN order_items i ON i.order_item_id = r.order_item_id JOIN orders o ON o.order_id = i.order_id WHERE o.customer_id = 'C1027923' AND r.created_at >= DATE '2026-12-16' - 90 
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=68.68..68.69 rows=1 width=8) (actual time=3.372..3.373 rows=1 loops=1)
+   Buffers: shared hit=61 read=19
+   ->  Nested Loop  (cost=5.17..68.68 rows=1 width=0) (actual time=2.496..3.366 rows=8 loops=1)
+         Buffers: shared hit=61 read=19
+         ->  Nested Loop  (cost=4.88..66.09 rows=8 width=9) (actual time=1.309..2.487 rows=13 loops=1)
+               Buffers: shared hit=30 read=13
+               ->  Bitmap Heap Scan on orders o  (cost=4.46..23.70 rows=5 width=9) (actual time=0.292..0.345 rows=8 loops=1)
+                     Recheck Cond: (customer_id = 'C1027923'::text)
+                     Heap Blocks: exact=8
+                     Buffers: shared hit=9 read=2
+                     ->  Bitmap Index Scan on idx_orders_customer_created  (cost=0.00..4.46 rows=5 width=0) (actual time=0.276..0.277 rows=8 loops=1)
+                           Index Cond: (customer_id = 'C1027923'::text)
+                           Buffers: shared hit=1 read=2
+               ->  Index Scan using idx_order_items_order on order_items i  (cost=0.42..8.46 rows=2 width=18) (actual time=0.265..0.266 rows=2 loops=8)
+                     Index Cond: (order_id = o.order_id)
+                     Buffers: shared hit=21 read=11
+         ->  Index Scan using idx_refunds_order_item on refunds r  (cost=0.29..0.31 rows=1 width=9) (actual time=0.065..0.066 rows=1 loops=13)
+               Index Cond: (order_item_id = i.order_item_id)
+               Filter: (created_at >= '2026-09-17'::date)
+               Rows Removed by Filter: 0
+               Buffers: shared hit=31 read=6
+ Planning:
+   Buffers: shared hit=348 read=4
+ Planning Time: 2.452 ms
+ Execution Time: 3.491 ms
+(25 rows)
+
