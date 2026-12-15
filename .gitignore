@@ -5,3 +5,6 @@ __pycache__/
 venv/
 data/out/
 .pytest_cache/
+
+node_modules/
+
