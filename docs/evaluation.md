@@ -26,8 +26,8 @@ The headline number is the share of scenarios that pass. Reports also show
 action, amount and escalation accuracy separately, exact match on labels
 alone, and rule-id agreement (diagnostic only, not scored).
 
-Each rate is shown with a **95% Wilson confidence interval**. With 60 sealed
-scenarios, 48/60 (80%) has an interval of roughly 68% to 88%, so small
+Each rate is shown with a **95% Wilson confidence interval**. With 90 sealed
+scenarios, 72/90 (80%) has an interval of roughly 71% to 87%, so small
 differences between runs are noise. Hybrid and baseline are compared with a
 **paired exact McNemar test** (section 7).
 

@@ -13,7 +13,7 @@ Owner: Person 3. **Person 2 never opens `scenarios/sealed/`.**
    `python -m scenarios.split --seed 7 --sealed 90`
 4. Seal and commit **before any agent tuning**:
    `python -m eval.sealed_guard seal scenarios/sealed/sealed_v1.jsonl`
-   then commit with `seal: sealed_v1 (60 scenarios) — not used for tuning`.
+   then commit with `seal: sealed_v1 (N scenarios) — not used for tuning` (N is 90 for the committed set).
 5. Record the commit SHA and the sha256 from `scenarios/sealed/MANIFEST.json`
    in `DATA.md`.
 6. Never edit the sealed file. A labelling error goes into

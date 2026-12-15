@@ -1,7 +1,7 @@
 # Known limitations
 
-- **Small sealed set.** 60 scenarios: one scenario is about 1.7 percentage
-  points, and a 95% interval around 80% runs from roughly 68% to 88%. Small
+- **Small sealed set.** 90 scenarios: one scenario is about 1.1 percentage
+  points, and a 95% interval around 80% runs from roughly 71% to 87%. Small
   differences between runs or modes are noise; the paired McNemar test in
   `eval/reports/<set>_comparison.md` says whether a gap is meaningful.
 - **Synthetic data.** Customers, orders and conversations are generated or
