@@ -191,7 +191,7 @@ healthcheck; migrations out of order).
 **`docs/limitations.md`**: be honest. For example: English only; synthetic data
 lacks real customer language; the item matcher is token-based; the policy is
 16 rules, and real ones are messier; the LLM provider's free tier limits
-throughput; the sealed set is small (60), so ±6% is noise.
+throughput; the sealed set is small (90), so a gap of a few points is noise.
 
 **`DATA.md`**: add the section on how the scenarios were written, labelled,
 split and sealed (commit SHA + file hash).
@@ -199,6 +199,6 @@ split and sealed (commit SHA + file hash).
 ## Interview prep
 - How do you know the sealed set wasn't leaked into tuning?
 - Why score by final database state instead of the reply text?
-- With 60 scenarios, how big a difference between baseline and hybrid is meaningful?
+- With 90 scenarios, how big a difference between baseline and hybrid is meaningful?
 - Pick a failure and explain it end to end.
 - What does `/version` prove, and why does it matter for a deployed URL?
