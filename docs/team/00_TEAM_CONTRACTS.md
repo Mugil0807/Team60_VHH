@@ -176,6 +176,13 @@ Conventions (the eval depends on these):
   `pending_approval`, **never** `issued`.
 - Pure escalation (R11, R14): `action=ESCALATE`, `amount="0.00"`, `escalate=true`.
 - `escalate=false` for everything else.
+- **Refunds carry an `action` column** (`refunds.action`, migration `003_refund_action.sql`):
+  `REFUND` or `PARTIAL_REFUND`, copied from the decision's `action`. Generated history is
+  `REFUND` when the amount equals the item's paid amount (`unit_price * qty`), else
+  `PARTIAL_REFUND`. `get_refunds` should return it. `issue_refund` requires it.
+- **R10 late-delivery fees are order-level**, but refunds hang off items, so they are written
+  against the order's highest-priced item (largest line total `unit_price * qty`, ties: lowest
+  `order_item_id`). Use `issue_order_refund` for these; it picks the item for you.
 
 ### 7.2 Tools (signatures fixed at 10:15)
 
@@ -193,7 +200,11 @@ Write tools (P1 implements; each runs in **one transaction** with its
 audit-log row):
 ```python
 issue_refund(conversation_id, order_item_id, amount, rule_ids, reason,
-             approved: bool) -> ToolResult      # approved=False → pending_approval
+             approved: bool, action: "REFUND"|"PARTIAL_REFUND",
+             turn: int = 0) -> ToolResult       # approved=False → pending_approval
+issue_order_refund(conversation_id, order_id, amount, rule_ids, reason,
+                   approved: bool, action="PARTIAL_REFUND",
+                   turn: int = 0) -> ToolResult # R10 fee: lands on the order's highest-priced item
 create_replacement(conversation_id, order_item_id, rule_ids, reason) -> ToolResult
 update_address(conversation_id, order_id, new_address, rule_ids) -> ToolResult
 escalate(conversation_id, order_id | None, reason, rule_ids) -> ToolResult

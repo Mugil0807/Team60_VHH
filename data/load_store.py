@@ -29,7 +29,7 @@ TABLES = [
     ("order_items", ["order_item_id", "order_id", "sku", "name", "category", "unit_price", "qty",
                      "is_opened", "in_stock", "refunded_amount"]),
     ("shipments", ["shipment_id", "order_id", "status", "address", "promised_by", "dispatched_at", "delivered_at"]),
-    ("refunds", ["order_item_id", "amount", "status", "rule_ids", "reason", "conversation_id",
+    ("refunds", ["order_item_id", "amount", "status", "rule_ids", "reason", "action", "conversation_id",
                  "idempotency_key", "created_at"]),
 ]
 COUNT_TABLES = [t for t, _ in TABLES] + ["replacements", "escalations", "conversations", "agent_actions"]
