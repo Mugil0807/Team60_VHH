@@ -305,5 +305,58 @@ IDs whose digits start with `9` are reserved for scenario fixtures:
 
 ## 9. Scenarios and sealed test set
 
-_Person 3: fill in this section (how scenarios were written, how the sealed set
-was split off, counts, and how the fixtures use the reserved range)._
+Owner: Person 3. The evaluation harness, split script and sealed-file guard
+are in the repo; the labelled JSONL files are not committed yet. This section
+records the process that will be used, and will be filled with SHA and counts
+the moment the sealed set is committed.
+
+### How scenarios are written
+
+- One JSON object per line, contract format (`docs/team/00_TEAM_CONTRACTS.md`
+  section 7.4). Conversation text may be drafted with an LLM; **labels
+  (action, amount, escalate, rule_ids) are written by hand from
+  `policy/POLICY.md`**, amounts worked out with a calculator.
+- Each scenario brings its own **fixture** in the reserved ID range so it
+  does not depend on the 200k-order store contents (which change if the seed
+  changes — see section 8). Fixtures sit *on top of* the store, so lookups
+  still run against the full tables.
+- Fixture IDs: `C9xxxxxx`, `O9xxxxxx`, `I9xxxxxx`, `S9xxxxxx`. `load_fixture`
+  rejects any ID outside that range. Columns match Person 1's schema
+  (`eval/scenarios.py` `FIXTURE_COLUMNS` is kept in sync with
+  `app.db._ALLOWED_COLUMNS` by a test). Historical fixture refunds set
+  `order_items.refunded_amount` to the issued total (the agent uses it for R9)
+  and should set `refunds.action` to `REFUND` or `PARTIAL_REFUND`.
+- Coverage tags and the target mix (3–8 of each tag, 8+ for pressure,
+  injection, multi_turn_change) are in `docs/team/PERSON3_POLICY_EVAL_API.md`.
+
+### Split and sealing
+
+1. Write a pool of about 180 labelled scenarios in
+   `scenarios/pool/pool_v1.jsonl`.
+2. Validate: `python -m eval.scenarios scenarios/pool/pool_v1.jsonl`.
+3. Split with a committed seed:
+   `python -m scenarios.split --pool scenarios/pool/pool_v1.jsonl --seed 7 --sealed 60`.
+   The script is stratified by the first coverage tag, writes
+   `scenarios/sealed/sealed_v1.jsonl` and `scenarios/dev/dev_v1.jsonl`, and
+   records the mapping in `scenarios/split_manifest.json`. It refuses to
+   overwrite an existing sealed file.
+4. Seal: `python -m eval.sealed_guard seal scenarios/sealed/sealed_v1.jsonl`
+   records the sha256 in `scenarios/sealed/MANIFEST.json`.
+5. Commit with `seal: sealed_v1 (N scenarios) — not used for tuning`.
+   **Person 2 never opens `scenarios/sealed/`.**
+
+After that commit this table is filled in:
+
+| Item | Value |
+|---|---|
+| Pool size | *pending* |
+| Sealed file | `scenarios/sealed/sealed_v1.jsonl` |
+| Sealed count | *pending (target ≥ 60)* |
+| Sealed sha256 | *from MANIFEST.json* |
+| Sealed commit | *SHA of the `seal:` commit* |
+| Dev file | `scenarios/dev/dev_v1.jsonl` |
+| Dev count | *pending (target ~120)* |
+| Split seed | `7` (`scenarios/split.py`) |
+
+A labelling error discovered later is **not** edited in place. It goes into
+`sealed_v1_fix.jsonl` and both numbers are reported.

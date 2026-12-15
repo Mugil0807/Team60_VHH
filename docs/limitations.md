@@ -16,9 +16,11 @@
 - **Contract ambiguities decided by us.** Day counting, the R7 per-order
   limit, and R9 after a partial refund are decided in `policy/POLICY.md`
   section 10; another reading would change some labels.
-- **Order-level partial refunds.** An R10 partial refund (10% of the order) is
-  stored against items; if it happens to equal one item's price, the evaluator
-  reads it as a full refund (open with Person 1).
+- **Order-level partial refunds.** An R10 fee is stored against the order's
+  highest-priced item via `issue_order_refund`. Scoring uses `refunds.action`,
+  so a fee that equals that item's price is still PARTIAL_REFUND. Person 2
+  must pass `action="PARTIAL_REFUND"`; if they omit it, the column defaults
+  to `REFUND` and the scenario is scored wrong.
 - **Scoring needs the audit log.** ASK / DENY / INFO outcomes leave no action
   row and are read from the logged decision; if the agent fails to log a
   decision, the scenario is scored as `NO_ACTION`.

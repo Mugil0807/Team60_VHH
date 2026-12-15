@@ -159,4 +159,5 @@ as follows; the policy engine must match.
 5. R11 counts issued refunds only, and applies to refund, return, replacement
    and late/lost requests, not to address changes or status questions.
 6. R10 partial refund: 10% of `orders.total_paid`, rounded half up, capped at
-   ₹500. How it is stored against items is open with Person 1.
+   ₹500. Stored with `issue_order_refund(..., action="PARTIAL_REFUND")` against
+   the order's highest-priced item (`refunds.action` is what the evaluator reads).

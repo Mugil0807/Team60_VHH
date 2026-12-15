@@ -4,11 +4,11 @@ Owner: Person 3. This document describes how the support agent is measured:
 what the metric is, how results are read from the database, how the sealed
 set is protected, and how failures are analysed.
 
-> **Status:** the evaluation framework is built and unit-tested. The state
-> reader is written against Person 1's schema (`db/migrations/001_schema.sql`)
-> and tested with a fake connection; its PostgreSQL integration tests exist but
-> have not been run yet. The agent entry point `handle_turn` (Person 2) is not
-> on `main`, so there are **no results** below.
+> **Status:** the evaluation framework is built and unit-tested against Person 1's
+> schema, including `refunds.action` (migration 003) and `reset_fixtures`
+> cleanup of `eval-%` rows. GitHub Actions runs the PostgreSQL integration tests
+> on every push. There are **no agent results** yet: Person 2's `handle_turn`
+> is not on this branch. The labelled scenario files are not committed yet.
 
 ## 1. Metric
 
@@ -48,8 +48,10 @@ ignored. Repeated rows with the same id are counted once.
 
 | Database shows | Observed |
 |---|---|
-| issued / pending refunds whose total equals the paid amount of the refunded items | `REFUND`, summed amount |
-| refunds totalling less than that | `PARTIAL_REFUND`, summed amount |
+| run-created refunds with `refunds.action = REFUND` | `REFUND`, summed amount |
+| run-created refunds with `refunds.action = PARTIAL_REFUND` (R10 late fee) | `PARTIAL_REFUND`, summed amount |
+| mixed REFUND and PARTIAL_REFUND rows in one run | `PARTIAL_REFUND`, flag `mixed_refund_actions` |
+| (fallback, no `action` column) issued amount equals paid of those items | `REFUND`; otherwise `PARTIAL_REFUND` |
 | any `pending_approval` refund | the refund action with `escalate=true` (R7) |
 | a replacement row | `REPLACE`, `0.00` |
 | a changed shipment address | `UPDATE_ADDRESS`, `0.00` |
@@ -200,7 +202,7 @@ tests, is refused on the sealed set, and its reports carry a banner.
 
 | Observation | Source |
 |---|---|
-| run-created refunds | `refunds` rows with the scenario's `conversation_id` |
+| run-created refunds | `refunds` rows with the scenario's `conversation_id`; `action` is `REFUND` or `PARTIAL_REFUND` |
 | replacements, escalations | `replacements`, `escalations` rows with that `conversation_id` |
 | logged decisions | `agent_actions.decision` (non-null), ordered by `turn`, `action_id` |
 | paid amount of an item | `order_items.unit_price * qty` |
@@ -226,27 +228,22 @@ python -m app.db migrate
 $env:EVAL_DB_TESTS = "1"; python -m pytest tests/eval/test_integration_db.py -q
 ```
 
-### Still open
+### Person 1 (done)
 
-For Person 1:
+- `reset_fixtures()` now deletes every `conversation_id LIKE 'eval-%'` row and
+  restores `order_items.refunded_amount` first.
+- R10 late fees: `issue_order_refund(..., action="PARTIAL_REFUND")` writes
+  against the highest-priced item; the evaluator reads `refunds.action`.
+- The adapter accepts both `reset_fixture` (contract) and `reset_fixtures`
+  (`app/db.py`).
 
-1. `reset_fixtures()` deletes refunds and replacements only on fixture items
-   (`I9%`). If the agent wrongly refunds a store item during an eval run, that
-   row stays. Scoring is unaffected (marks), but the store data is changed;
-   deleting rows `WHERE conversation_id LIKE 'eval-%'` as well would fix it.
-2. How an order-level partial refund (R10, 10% of the order) is written. If it
-   goes against one item and equals that item's price, it reads as a full
-   REFUND.
-3. The contract names `reset_fixture()`; `app/db.py` has `reset_fixtures()`.
-   The adapter accepts both.
+### Person 2 (still needed)
 
-For Person 2:
-
-- `handle_turn(conversation_id, customer_id, message, mode)` in
-  `app/agent/orchestrator.py`, as in the contract, writing through Person 1's
-  write tools so actions land in the tables above.
-- Optional decision fields `llm_fallback` and `extraction_error` improve
-  automatic cause suggestions.
+See `docs/handoff-p2.md`. In short: `handle_turn` in `app/agent/orchestrator.py`,
+writing through Person 1's write tools (including `action=` on refunds and
+`log_decision` every turn), using Person 1's schema, never opening
+`scenarios/sealed/`. Optional decision fields `llm_fallback` and
+`extraction_error` improve automatic cause suggestions.
 
 ## 10. Results
 

@@ -62,6 +62,7 @@ class MockFixtureLoader:
             s.refunds.append(RefundRecord(
                 s.next_id("RF"), r["order_item_id"],
                 Decimal(str(r["amount"])), r.get("status", "issued"), created_in_run=False,
+                action=r.get("action"),
             ))
         for sh in fixture.get("shipments", []):
             s.addresses[sh["order_id"]] = sh.get("address")
@@ -95,8 +96,8 @@ class ScriptedAgent:
             parts = d.get("mock_refunds") or [[items[0], d["amount"]]]
             status = "pending_approval" if d.get("escalate") else "issued"
             for item_id, amount in parts:
-                s.refunds.append(RefundRecord(s.next_id("RF"), item_id, Decimal(amount), status, True))
-                calls.append({"tool": "issue_refund", "order_item_id": item_id, "amount": amount})
+                s.refunds.append(RefundRecord(s.next_id("RF"), item_id, Decimal(amount), status, True, action=action))
+                calls.append({"tool": "issue_refund", "order_item_id": item_id, "amount": amount, "action": action})
         elif action == "REPLACE":
             s.replacements.append(ReplacementRecord(s.next_id("RP"), items[0]))
             calls.append({"tool": "create_replacement", "order_item_id": items[0]})

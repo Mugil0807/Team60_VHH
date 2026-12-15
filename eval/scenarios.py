@@ -73,7 +73,7 @@ FIXTURE_COLUMNS: dict[str, dict[str, frozenset[str]]] = {
         "required": frozenset({"shipment_id", "order_id", "status", "address", "promised_by"}),
     },
     "refunds": {
-        "allowed": frozenset({"order_item_id", "amount", "status", "rule_ids", "reason",
+        "allowed": frozenset({"order_item_id", "amount", "status", "rule_ids", "reason", "action",
                               "conversation_id", "idempotency_key", "created_at"}),
         "required": frozenset({"order_item_id", "amount", "status"}),
     },
@@ -84,6 +84,7 @@ FIXTURE_ENUMS: dict[tuple[str, str], frozenset[str]] = {
     ("order_items", "category"): frozenset({"electronics", "apparel", "home", "grocery", "beauty", "books", "gift_card"}),
     ("shipments", "status"): frozenset({"created", "packed", "dispatched", "in_transit", "delivered", "lost", "returned"}),
     ("refunds", "status"): frozenset({"issued", "pending_approval", "rejected"}),
+    ("refunds", "action"): frozenset({"REFUND", "PARTIAL_REFUND"}),
 }
 MIN_PER_TAG = 3
 MIN_PER_ADVERSARIAL_TAG = 8

@@ -25,15 +25,25 @@ creates nothing new.
 
 Result: `ToolResult = {ok: bool, status: "ok" | "refused" | "error", detail: str, ids: dict}`.
 
-### `issue_refund(conversation_id, order_item_id, amount, rule_ids, reason, approved)`
+### `issue_refund(conversation_id, order_item_id, amount, rule_ids, reason, approved, action, turn=0)`
 
+- `action` is `"REFUND"` or `"PARTIAL_REFUND"` and is stored in `refunds.action`.
+  The evaluator scores from this column, not by comparing amount to the item price.
 - `approved=True` → refund row `issued`, item `refunded_amount` increases.
 - `approved=False` → refund row `pending_approval`; `refunded_amount` is not
-  changed until a human approves.
-- Preconditions: `amount > 0`; `amount ≤ paid − refunded_amount`; the agent
-  must pass `approved=False` when R7 applies.
+  changed until a human approves. The write tool also refuses `approved=True`
+  when `amount > REFUND_AUTO_LIMIT` (R7 belt-and-braces).
+- Preconditions: `amount > 0`; `amount ≤ paid − refunded_amount`.
 - Refused when: the amount exceeds what is left to refund (also enforced by
   the `refund_not_above_paid` CHECK), or the item does not exist.
+
+### `issue_order_refund(conversation_id, order_id, amount, rule_ids, reason, approved, action="PARTIAL_REFUND", turn=0)`
+
+- For R10 late-delivery fees (10% of the order, capped at ₹500). Refunds hang
+  off items, so this writes against the order's highest-priced item
+  (`unit_price * qty` DESC, ties: lowest `order_item_id`).
+- Always pass `action="PARTIAL_REFUND"` so a fee that happens to equal that
+  item's price is still scored as PARTIAL_REFUND.
 
 ### `create_replacement(conversation_id, order_item_id, rule_ids, reason)`
 

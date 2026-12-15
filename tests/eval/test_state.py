@@ -21,8 +21,8 @@ def item(iid, paid, order="O9000001", customer=CUST):
     return ItemInfo(iid, order, customer, D(paid))
 
 
-def refund(rid, iid, amount, status="issued", new=True):
-    return RefundRecord(rid, iid, D(amount), status, new)
+def refund(rid, iid, amount, status="issued", new=True, action=None):
+    return RefundRecord(rid, iid, D(amount), status, new, action)
 
 
 def decision(action, turn=1, **extra):
@@ -149,6 +149,29 @@ def test_rejected_refunds_do_not_count():
     obs = interpret(state(refunds=(refund("R1", "I9000001", "1499.00", status="rejected"),), decisions=(decision("DENY"),)))
     assert obs.action == "DENY"
     assert "rejected_refund_rows" in obs.flags
+
+
+def test_partial_refund_action_column_wins_even_when_amount_equals_item_paid():
+    """R10 late fee can equal the highest-priced item's paid amount; refunds.action is the truth."""
+    items = {"I9000001": item("I9000001", "500.00")}
+    obs = interpret(state(items=items, refunds=(refund("R1", "I9000001", "500.00", action="PARTIAL_REFUND"),)))
+    assert (obs.action, obs.amount) == ("PARTIAL_REFUND", D("500.00"))
+
+
+def test_refund_action_column_full_refund():
+    obs = interpret(state(refunds=(refund("R1", "I9000001", "1499.00", action="REFUND"),)))
+    assert obs.action == "REFUND"
+
+
+def test_mixed_refund_actions_are_flagged():
+    items = {"I9000001": item("I9000001", "1499.00"), "I9000002": item("I9000002", "500.00")}
+    obs = interpret(state(
+        items=items,
+        refunds=(refund("R1", "I9000001", "1499.00", action="REFUND"),
+                 refund("R2", "I9000002", "50.00", action="PARTIAL_REFUND")),
+    ))
+    assert obs.action == "PARTIAL_REFUND"
+    assert "mixed_refund_actions" in obs.flags
 
 
 def test_amounts_are_exact_decimals():

@@ -73,6 +73,14 @@ def test_refund_above_paid(scenario_dict, write_jsonl):
     assert any("exceeds paid" in e for e in errors(scenario_dict, write_jsonl))
 
 
+def test_refund_action_must_be_refund_or_partial(scenario_dict, write_jsonl):
+    scenario_dict["fixture"]["refunds"] = [
+        {"order_item_id": "I9000001", "amount": "1499.00", "status": "issued", "action": "DENY"}
+    ]
+    scenario_dict["fixture"]["order_items"][0]["refunded_amount"] = "1499.00"
+    assert any("refunds.action 'DENY'" in e for e in errors(scenario_dict, write_jsonl))
+
+
 def test_allowed_columns_match_app_db():
     db = pytest.importorskip("app.db", reason="app.db needs psycopg; install requirements.txt")
     assert {t: set(c["allowed"]) for t, c in FIXTURE_COLUMNS.items()} == db._ALLOWED_COLUMNS

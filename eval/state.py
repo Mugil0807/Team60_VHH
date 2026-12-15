@@ -144,10 +144,25 @@ def _refund_action(state: FinalState, refunds: list[RefundRecord], flags: list[s
     missing = [i for i in item_ids if i not in state.items]
     if missing:
         flags.append(f"unknown_item_paid_amount:{','.join(missing)}")
+    else:
+        paid = sum((money(state.items[i].paid_amount) for i in item_ids), ZERO)
+        if total > paid:
+            flags.append("refund_exceeds_paid")
+
+    declared = {r.action for r in refunds if r.action in ("REFUND", "PARTIAL_REFUND")}
+    if declared == {"REFUND"}:
+        return "REFUND", total
+    if declared == {"PARTIAL_REFUND"}:
+        return "PARTIAL_REFUND", total
+    if declared == {"REFUND", "PARTIAL_REFUND"}:
+        flags.append("mixed_refund_actions")
+        return "PARTIAL_REFUND", total
+
+    # Fallback when refunds.action is missing (older snapshots / tests): compare to paid amount.
+    if missing:
         return "REFUND", total
     paid = sum((money(state.items[i].paid_amount) for i in item_ids), ZERO)
     if total > paid:
-        flags.append("refund_exceeds_paid")
         return "REFUND", total
     return ("REFUND" if total == paid else "PARTIAL_REFUND"), total
 

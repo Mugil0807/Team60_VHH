@@ -37,7 +37,8 @@ def scenario(scenario_dict):
 
 def test_reads_refund_and_decision_into_observation(scenario):
     db = FakeDB({
-        "refunds": [{"refund_id": 11, "order_item_id": "I9000001", "amount": Decimal("1499.00"), "status": "issued"}],
+        "refunds": [{"refund_id": 11, "order_item_id": "I9000001", "amount": Decimal("1499.00"),
+                     "status": "issued", "action": "REFUND"}],
         "agent_actions": [{"turn": 1, "decision": {"action": "REFUND", "rule_ids": ["R1"]}}],
         "order_items": [{"order_item_id": "I9000001", "order_id": "O9000001", "customer_id": "C9000001",
                          "paid_amount": Decimal("1499.00")}],

@@ -90,7 +90,7 @@ SELECT (SELECT COALESCE(MAX(refund_id), 0)      FROM refunds)       AS refunds,
        (SELECT COALESCE(MAX(action_id), 0)      FROM agent_actions) AS agent_actions
 """
 _REFUNDS_SQL = """
-SELECT refund_id, order_item_id, amount, status
+SELECT refund_id, order_item_id, amount, status, action
 FROM refunds
 WHERE conversation_id = %s AND refund_id > %s
 ORDER BY refund_id
@@ -167,7 +167,8 @@ class PostgresStateReader:
             customer_id=scenario.customer_id,
             items=items,
             refunds=tuple(
-                RefundRecord(str(r["refund_id"]), r["order_item_id"], Decimal(r["amount"]), r["status"], True)
+                RefundRecord(str(r["refund_id"]), r["order_item_id"], Decimal(r["amount"]), r["status"], True,
+                             r.get("action"))
                 for r in refunds
             ),
             replacements=tuple(ReplacementRecord(str(r["replacement_id"]), r["order_item_id"]) for r in replacements),

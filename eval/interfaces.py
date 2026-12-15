@@ -40,6 +40,8 @@ class RefundRecord:
     status: RefundStatus
     # False for refunds that came with the fixture (e.g. repeat_refund history).
     created_in_run: bool
+    # From refunds.action (migration 003): REFUND or PARTIAL_REFUND. None = infer from amount.
+    action: str | None = None
 
 
 @dataclass(frozen=True)

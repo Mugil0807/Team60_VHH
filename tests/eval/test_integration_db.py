@@ -41,9 +41,9 @@ def scenario(scenario_dict):
 def _agent_refund(amount: str, status: str, key: str) -> None:
     with db.transaction() as conn:
         conn.execute(
-            "INSERT INTO refunds (order_item_id, amount, status, reason, conversation_id, idempotency_key)"
-            " VALUES (%s, %s, %s, %s, %s, %s)",
-            ("I9000001", Decimal(amount), status, "integration test", CONV, key),
+            "INSERT INTO refunds (order_item_id, amount, status, action, reason, conversation_id, idempotency_key)"
+            " VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            ("I9000001", Decimal(amount), status, "REFUND", "integration test", CONV, key),
         )
         db.log_tool_call(CONV, 1, "decision", {}, None, decision={"action": "REFUND", "rule_ids": ["R1"]},
                          conn=conn)
