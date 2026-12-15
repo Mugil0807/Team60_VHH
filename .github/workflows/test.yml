@@ -32,4 +32,4 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m app.db migrate
-      - run: python -m pytest -q -rs
+      - run: python -m pytest -q -rs --tb=short

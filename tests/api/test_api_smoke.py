@@ -16,7 +16,8 @@ URL = "/v1/conversations/conv-1/messages"
 
 @pytest.fixture
 def client():
-    yield TestClient(app)
+    with TestClient(app) as test_client:
+        yield test_client
     app.dependency_overrides.clear()
 
 

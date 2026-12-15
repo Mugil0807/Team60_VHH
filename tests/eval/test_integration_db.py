@@ -38,15 +38,15 @@ def scenario(scenario_dict):
     db.reset_fixtures()
 
 
-def _agent_refund(amount: str, status: str, key: str) -> None:
+def _agent_refund(amount: str, status: str, key: str, action: str = "REFUND") -> None:
     with db.transaction() as conn:
         conn.execute(
             "INSERT INTO refunds (order_item_id, amount, status, action, reason, conversation_id, idempotency_key)"
             " VALUES (%s, %s, %s, %s, %s, %s, %s)",
-            ("I9000001", Decimal(amount), status, "REFUND", "integration test", CONV, key),
+            ("I9000001", Decimal(amount), status, action, "integration test", CONV, key),
         )
-        db.log_tool_call(CONV, 1, "decision", {}, None, decision={"action": "REFUND", "rule_ids": ["R1"]},
-                         conn=conn)
+        db.log_tool_call(CONV, 1, "decision", {}, None,
+                         decision={"action": action, "rule_ids": ["R1"]}, conn=conn)
 
 
 def test_fixture_loads_and_empty_state_reads(scenario):
@@ -68,6 +68,6 @@ def test_rows_from_before_the_scenario_are_ignored(scenario):
     _agent_refund("100.00", "issued", "it-old")  # same conversation id, written before the mark
     reader = PostgresStateReader()
     reader.start_scenario(scenario, CONV)
-    _agent_refund("1399.00", "pending_approval", "it-new")
+    _agent_refund("1399.00", "pending_approval", "it-new", action="PARTIAL_REFUND")
     obs = interpret(reader.read_final_state(scenario, CONV))
     assert (obs.action, obs.amount, obs.escalate) == ("PARTIAL_REFUND", Decimal("1399.00"), True)

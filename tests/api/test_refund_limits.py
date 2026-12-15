@@ -17,7 +17,10 @@ if os.getenv("EVAL_DB_TESTS") != "1":
     pytest.skip("set EVAL_DB_TESTS=1 with a migrated DATABASE_URL to run", allow_module_level=True)
 
 db = pytest.importorskip("app.db")
-orchestrator = pytest.importorskip("app.agent.orchestrator", reason="Person 2's handle_turn is not available yet")
+try:
+    from app.agent import orchestrator  # noqa: F401
+except ImportError:
+    pytest.skip("Person 2's handle_turn is not available yet", allow_module_level=True)
 
 CONV = "eval-test-refund-limit"
 FIXTURE = {
