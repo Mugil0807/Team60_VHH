@@ -293,7 +293,7 @@ def gen_refunds(rng, today_ts: int, o: dict, s: dict, it: dict) -> tuple[list[tu
     eligible = np.isin(item_status, ["delivered", "returned", "lost"])  # refunds happen after delivery/loss
     used = np.zeros(n_i, dtype=bool)
     refunded = np.zeros(n_i, dtype=np.int64)  # sum of ISSUED refunds, feeds order_items.refunded_amount
-    rows: list[tuple] = []  # (item_idx, amount, status, rule_ids, reason, created_ts)
+    rows: list[tuple] = []  # (item_idx, amount, status, rule_ids, reason, created_ts, action)
     hi = today_ts + 23 * 3600
 
     def add(i: int, lo: int, uniform_time: bool, force_issued: bool) -> None:
@@ -317,14 +317,15 @@ def gen_refunds(rng, today_ts: int, o: dict, s: dict, it: dict) -> tuple[list[tu
             rules, reason = (["R10"], "Late delivery compensation") if r[4] < 0.5 else (["R6"], "Partial refund for minor damage")
         else:
             rules, reason = (["R1"], "Changed mind within return window") if r[4] < 0.6 else (["R6"], "Item damaged on arrival")
-        rows.append((i, amount, status, rules, reason, ts))
+        rows.append((i, amount, status, rules, reason, ts, "REFUND" if full else "PARTIAL_REFUND"))
         used[i] = True
         if status == "issued":
             refunded[i] += amount
             if not full and r[5] < 0.12:  # a second partial refund on the same item (never beyond what was paid)
                 r2 = rng.random(2)
                 amt2 = max(1, int((t - amount) * (0.2 + 0.6 * r2[0])))
-                rows.append((i, amt2, "issued", ["R6"], "Additional partial refund", min(hi, ts + int(r2[1] * 14 * DAY))))
+                rows.append((i, amt2, "issued", ["R6"], "Additional partial refund",
+                             min(hi, ts + int(r2[1] * 14 * DAY)), "PARTIAL_REFUND"))
                 refunded[i] += amt2
 
     def window_start(i: int) -> int:
@@ -397,10 +398,11 @@ def generate(seed: int, n_customers: int, n_orders: int, out: Path) -> dict:
                 iso(s["disp"][i]) if s["disp"][i] is not None else None,
                 iso(s["deliv"][i]) if s["deliv"][i] is not None else None) for i in range(n_orders)))
     write_csv(out / "refunds.csv",
-              ["order_item_id", "amount", "status", "rule_ids", "reason", "conversation_id",
+              ["order_item_id", "amount", "status", "rule_ids", "reason", "action", "conversation_id",
                "idempotency_key", "created_at"],
-              ((it["id"][i], money(amt), st, "{" + ",".join(rules) + "}", reason, None,
-                f"hist-{n:07d}", iso(ts)) for n, (i, amt, st, rules, reason, ts) in enumerate(refund_rows, 1)))
+              ((it["id"][i], money(amt), st, "{" + ",".join(rules) + "}", reason, action, None,
+                f"hist-{n:07d}", iso(ts))
+               for n, (i, amt, st, rules, reason, ts, action) in enumerate(refund_rows, 1)))
 
     # ---- sanity checks: nothing in the reserved range --------------------------------
     for ids in (cust["id"], o["id"], it["id"], s["id"]):
@@ -409,7 +411,7 @@ def generate(seed: int, n_customers: int, n_orders: int, out: Path) -> dict:
     # ---- summary (these numbers go into DATA.md) ------------------------------------
     cutoff = today_ts - 90 * DAY
     per_cust: Counter = Counter()
-    for i, _, st, _, _, ts in refund_rows:
+    for i, _, st, _, _, ts, _ in refund_rows:
         if ts >= cutoff and st != "rejected":
             per_cust[int(o["cust"][it["order"][i]])] += 1
     # calendar days between the delivery DATE and STORE_TODAY (delivery is at 08-20h, so floor to the day first)

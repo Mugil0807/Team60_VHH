@@ -1,0 +1,16 @@
+-- query: get_order_by_id
+-- phase: before (STORE_TODAY=2026-12-16)
+-- SELECT * FROM orders WHERE order_id = 'O1192230' AND customer_id = 'C1007317' 
+
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=31) (actual time=0.045..0.046 rows=1 loops=1)
+   Index Cond: (order_id = 'O1192230'::text)
+   Filter: (customer_id = 'C1007317'::text)
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=73
+ Planning Time: 0.405 ms
+ Execution Time: 0.114 ms
+(8 rows)
+

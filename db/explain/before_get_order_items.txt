@@ -1,0 +1,20 @@
+-- query: get_order_items
+-- phase: before (STORE_TODAY=2026-12-16)
+-- SELECT * FROM order_items WHERE order_id = 'O1192230' 
+
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..6388.90 rows=2 width=59) (actual time=23.830..29.248 rows=1 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=3744
+   ->  Parallel Seq Scan on order_items  (cost=0.00..5388.70 rows=1 width=59) (actual time=18.515..18.872 rows=0 loops=3)
+         Filter: (order_id = 'O1192230'::text)
+         Rows Removed by Filter: 105261
+         Buffers: shared hit=3744
+ Planning:
+   Buffers: shared hit=87
+ Planning Time: 0.422 ms
+ Execution Time: 29.336 ms
+(12 rows)
+

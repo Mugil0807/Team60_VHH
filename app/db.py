@@ -145,7 +145,7 @@ _ALLOWED_COLUMNS: dict[str, set[str]] = {
                     "qty", "is_opened", "in_stock", "refunded_amount"},
     "shipments": {"shipment_id", "order_id", "status", "address", "promised_by",
                   "dispatched_at", "delivered_at"},
-    "refunds": {"order_item_id", "amount", "status", "rule_ids", "reason",
+    "refunds": {"order_item_id", "amount", "status", "rule_ids", "reason", "action",
                 "conversation_id", "idempotency_key", "created_at"},
 }
 
@@ -187,13 +187,26 @@ def load_fixture(fixture: dict[str, list[dict[str, Any]]]) -> None:
 
 
 def reset_fixtures() -> None:
-    """Delete every fixture row (reserved 9xxxxxx range) and anything the agent wrote for them."""
+    """Undo everything an eval run left behind, in ONE transaction.
+
+    1. Fixture rows (reserved 9xxxxxx range) and anything written for them.
+    2. Anything an eval conversation ('eval-%') wrote on NON-fixture (store) rows, e.g. a wrongful
+       refund on a real item. The order matters: the money added to order_items.refunded_amount
+       is subtracted BEFORE the refund rows are deleted, because the subtraction reads them.
+    """
     with transaction() as conn:
-        conn.execute("DELETE FROM refunds      WHERE order_item_id LIKE 'I9%'")
-        conn.execute("DELETE FROM replacements WHERE order_item_id LIKE 'I9%'")
-        conn.execute("DELETE FROM escalations  WHERE order_id LIKE 'O9%' OR conversation_id LIKE 'eval-%'")
+        # undo the running totals of ISSUED eval refunds (pending/rejected never touched the total)
+        conn.execute(
+            "UPDATE order_items i SET refunded_amount = i.refunded_amount - e.total"
+            "  FROM (SELECT order_item_id, sum(amount) AS total FROM refunds"
+            "         WHERE conversation_id LIKE 'eval-%' AND status = 'issued'"
+            "         GROUP BY order_item_id) e"
+            " WHERE i.order_item_id = e.order_item_id")
+        conn.execute("DELETE FROM refunds      WHERE conversation_id LIKE 'eval-%' OR order_item_id LIKE 'I9%'")
+        conn.execute("DELETE FROM replacements WHERE conversation_id LIKE 'eval-%' OR order_item_id LIKE 'I9%'")
+        conn.execute("DELETE FROM escalations  WHERE conversation_id LIKE 'eval-%' OR order_id LIKE 'O9%'")
         conn.execute("DELETE FROM agent_actions WHERE conversation_id LIKE 'eval-%'")
-        conn.execute("DELETE FROM conversations WHERE customer_id LIKE 'C9%'")
+        conn.execute("DELETE FROM conversations WHERE conversation_id LIKE 'eval-%' OR customer_id LIKE 'C9%'")
         conn.execute("DELETE FROM shipments    WHERE order_id LIKE 'O9%'")
         conn.execute("DELETE FROM order_items  WHERE order_item_id LIKE 'I9%'")
         conn.execute("DELETE FROM orders       WHERE order_id LIKE 'O9%'")
