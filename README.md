@@ -1,10 +1,19 @@
-# Team60_VHH: Customer Support Resolution Agent (Track C)
+# Team60_VHH · Customer Support Resolution Agent (Track C)
 
-An agent that resolves customer support conversations for an online store:
-refunds, returns, replacements, late and lost deliveries, and address changes.
-The **LLM understands** the message, **deterministic code decides** from a
-numbered policy, **guardrails check** the decision, and **one database
-transaction** carries out the action together with its audit-log row.
+> **Live Full-Stack App:** https://team60-vhh-api.onrender.com  
+> **Interactive API Docs (Swagger):** https://team60-vhh-api.onrender.com/docs · **Health:** [/health](https://team60-vhh-api.onrender.com/health) · **Version:** [/version](https://team60-vhh-api.onrender.com/version)
+
+An end-to-end customer support resolution system for an online store covering **refunds, returns, replacements, late/lost deliveries, and address changes**.
+The **LLM understands** the message (strict JSON extraction), **deterministic code decides** from a numbered policy (`R1`–`R16`), **guardrails enforce** invariants, and **one PostgreSQL transaction** executes the write together with its `agent_actions` audit log.
+
+```text
+Web UI (/) ─▶ FastAPI (/v1/conversations/{id}/messages)
+                   │
+                   ▼
+   Extractor (NVIDIA LLM + cache) ─▶ Resolver (read_tools.py) ─▶ Policy Engine (R1–R16) ─▶ Guardrails
+                                                                                                 │
+   Reply (fact-checked) ◀────────────────── PostgreSQL Transaction (write_tools.py + audit) ◀────┘
+```
 
 Deployed URL: https://team60-vhh-api.onrender.com
 
@@ -54,8 +63,7 @@ is compared with a paired McNemar test. Details: [docs/evaluation.md](docs/evalu
   refunds by item) are in `db/migrations/004_indexes.sql`; before/after
   `EXPLAIN ANALYZE` on the 200k-order store is in `db/explain/` and summarised
   in [docs/data-model.md](docs/data-model.md).
-- **API** (`app/api/main.py`): conversation messages, audit trail, `/health`,
-  `/version`. See [docs/api.md](docs/api.md).
+- **API & Web UI** (`app/api/main.py`, `app/api/ui.html`): interactive 3-pane support desk UI at `/`, conversation messages, audit trail, `/health`, `/version`. See [docs/api.md](docs/api.md).
 - **Evaluation** (`eval/`): replays each scenario through the agent, scores
   from the database (not the reply), reports confusion matrix, per-tag
   accuracy, unauthorised refunds and failure causes.
@@ -121,7 +129,7 @@ See [docs/limitations.md](docs/limitations.md).
 | Member | Area |
 |---|---|
 | Mugil0807 (Person 1) | schema and migrations, seeded generator and loader, transactional write tools, indexes with EXPLAIN evidence, concurrency test, Docker setup, DATA.md, data-model and runbook docs |
-| Yashyashwanth07 (Person 2) | agent, LLM client, policy engine, guardrails, baseline |
+| Yashyashwanth07 (Person 2) | agent orchestrator, NVIDIA/Groq LLM client & offline cache, deterministic policy engine (`R1`–`R16`), guardrails, baseline, web chat UI (`/`), branch integration & Render deployment |
 | T-ROHITH-BALAJI (Person 3) | policy document, scenarios and sealed set, evaluation framework, API, tests infrastructure, docs |
 
 ## Documentation
