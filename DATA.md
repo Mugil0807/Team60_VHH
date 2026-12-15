@@ -354,7 +354,7 @@ the moment the sealed set is committed.
 | Sealed file | `scenarios/sealed/sealed_v1.jsonl` |
 | Sealed count | 90 |
 | Sealed sha256 | `f6fc7569d741970c9d81698e653e95a4afcb7dd70dc7c7ac11cc1304e1b6a9ea` |
-| Sealed commit | *filled after the `seal:` commit* |
+| Sealed commit | `729df48` |
 | Dev file | `scenarios/dev/dev_v1.jsonl` |
 | Dev count | 138 |
 | Split seed | `7` (`scenarios/split.py`) |
