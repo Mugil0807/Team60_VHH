@@ -24,7 +24,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 log = logging.getLogger(__name__)
@@ -184,8 +185,16 @@ def llm_model() -> str:
     return os.getenv(f"{providers[0].upper()}_MODEL") or f"{providers[0]} (model unset)"
 
 
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+if (STATIC_DIR / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=str(STATIC_DIR / "assets")), name="assets")
+
+
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
-def ui_home() -> HTMLResponse:
+def ui_home():
+    index_path = STATIC_DIR / "index.html"
+    if index_path.is_file():
+        return FileResponse(index_path)
     ui_path = Path(__file__).resolve().parent / "ui.html"
     return HTMLResponse(ui_path.read_text(encoding="utf-8"))
 
