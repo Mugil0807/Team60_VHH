@@ -14,7 +14,6 @@ from __future__ import annotations
 import json
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
-from pathlib import Path
 
 from eval.models import COVERAGE_TAGS
 from eval.scenarios import REPO_ROOT
@@ -160,7 +159,6 @@ def second_order(n: int, category: str = "home", price: str = "899.00", n_days: 
     y = ids(n, extra=1)
     name, sku = ITEMS[category]
     delivered = days_ago(n_days)
-    cust = []  # same customer
     orders = [{"order_id": y["order_id"], "customer_id": f"C{9000000 + n:07d}",
                "created_at": iso(delivered - timedelta(days=3), 9), "total_paid": price}]
     items = [{"order_item_id": y["order_item_id"], "order_id": y["order_id"], "sku": sku,
