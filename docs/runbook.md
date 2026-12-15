@@ -15,7 +15,7 @@ docker compose run --rm app python -m app.db migrate
 docker compose run --rm app python -m app.db ping           # expect: db ok
 docker compose run --rm app python -m data.generate_store --seed 42   # writes data/out/*.csv (50k customers / 200k orders)
 docker compose run --rm app python -m data.load_store --reset         # loads the CSVs into Postgres
-docker compose run --rm -e EVAL_DB_TESTS=1 app python -m pytest -q    # all tests incl. PostgreSQL ones; expect 175 passed
+docker compose run --rm -e EVAL_DB_TESTS=1 app python -m pytest -q    # all tests incl. PostgreSQL ones; expect 177 passed
 ```
 
 The `make` targets in the README (`make setup`, `make test-db`, ...) run exactly these

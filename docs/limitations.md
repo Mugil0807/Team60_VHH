@@ -36,5 +36,11 @@
 - **Late fees are stored against one item.** An R10 late fee is order-level but
   is recorded on the order's highest-priced item, so per-item refund totals
   include a fee that belongs to the whole order.
-- **LLM free tiers.** Rate limits restrict throughput; the committed LLM cache
-  (`LLM_OFFLINE=1`) makes the evaluation re-runnable without keys.
+- **Item named in a multi-item order.** On the live app, a customer who names the
+  item in an order with several items (for example "refund the Wall Clock from
+  O1008944") can still be asked "Which item is this regarding?". Single-item orders
+  are not affected. Suspected cause: the extractor prompt does not ask for `item_ref`,
+  and the fallback extractor always leaves it empty (`app/agent/extractor.py`).
+- **LLM free tiers.** Rate limits restrict throughput. `LLM_OFFLINE=1` replays
+  responses from `eval/llm_cache`, which only exists once a live evaluation run has
+  been committed; until then offline mode answers with fallback replies.
