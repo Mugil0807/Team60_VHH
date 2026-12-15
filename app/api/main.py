@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Query
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 log = logging.getLogger(__name__)
@@ -179,6 +180,42 @@ def llm_model() -> str:
     if not providers:
         return "unset"
     return os.getenv(f"{providers[0].upper()}_MODEL") or f"{providers[0]} (model unset)"
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def ui_home() -> HTMLResponse:
+    ui_path = Path(__file__).resolve().parent / "ui.html"
+    return HTMLResponse(ui_path.read_text(encoding="utf-8"))
+
+
+_SAMPLE_CUSTOMERS_SQL = """
+SELECT c.customer_id, c.tier, c.region,
+       o.order_id, o.total_paid, s.status AS shipment_status
+FROM customers c
+LEFT JOIN LATERAL (
+    SELECT order_id, total_paid
+    FROM orders
+    WHERE customer_id = c.customer_id
+    ORDER BY created_at DESC
+    LIMIT 1
+) o ON true
+LEFT JOIN shipments s ON s.order_id = o.order_id
+WHERE c.customer_id !~ '^C9'
+ORDER BY c.customer_id
+LIMIT 8
+"""
+
+
+@app.get("/v1/customers/sample")
+def sample_customers(
+    fetch_all: Callable[..., list[dict]] | None = Depends(get_fetch_all),
+) -> list[dict[str, Any]]:
+    if fetch_all is None:
+        return []
+    try:
+        return _plain(fetch_all(_SAMPLE_CUSTOMERS_SQL))
+    except Exception:  # noqa: BLE001
+        return []
 
 
 @app.get("/version", response_model=VersionOut)

@@ -24,5 +24,17 @@
 - **Scoring needs the audit log.** ASK / DENY / INFO outcomes leave no action
   row and are read from the logged decision; if the agent fails to log a
   decision, the scenario is scored as `NO_ACTION`.
+- **Synthetic data assumptions (Person 1).** The distributions in the generated
+  store (order counts, prices, delivery times, refund rates) are guessed, not
+  fitted to real data, and there is no seasonality except the festival rule.
+  Results on this store say little about real traffic patterns.
+- **Eval cleanup cannot undo a wrong address change on non-fixture orders.**
+  Cleanup restores fixture rows to their known state, but an address wrongly
+  changed on a generated order has no saved original to restore.
+- **Partitioning is designed, not built.** The plan for 50M orders is in
+  `docs/data-model.md` section 6; the repo has one unpartitioned `orders` table.
+- **Late fees are stored against one item.** An R10 late fee is order-level but
+  is recorded on the order's highest-priced item, so per-item refund totals
+  include a fee that belongs to the whole order.
 - **LLM free tiers.** Rate limits restrict throughput; the committed LLM cache
   (`LLM_OFFLINE=1`) makes the evaluation re-runnable without keys.

@@ -211,3 +211,19 @@ def test_r14_human_or_legal_escalates():
     assert dec["action"] == "ESCALATE"
     assert dec["escalate"] is True
     assert "R14" in dec["rule_ids"]
+
+
+def test_r15_books_14_day_window_denied_on_day_16():
+    facts = _facts(category="books", delivered_at=date(2026, 11, 30))
+    dec = guardrails.check(engine.decide(_ext("refund"), facts), facts)
+    assert dec["action"] == "DENY"
+    assert "R15" in dec["rule_ids"]
+
+
+def test_r16_festival_order_adds_10_days():
+    facts = _facts(category="books", delivered_at=date(2026, 11, 28))
+    facts["order"]["created_at"] = datetime(2026, 12, 12, tzinfo=timezone.utc)
+    dec = guardrails.check(engine.decide(_ext("refund"), facts), facts)
+    assert dec["action"] == "REFUND"
+    assert "R15" in dec["rule_ids"]
+    assert "R16" in dec["rule_ids"]
