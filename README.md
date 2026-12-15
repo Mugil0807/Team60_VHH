@@ -21,7 +21,7 @@ On the prepared Windows checkout, `.\scripts\local-preview.ps1 -Backend nvidia` 
 | Score saved predictions without a key or database | `python -m scripts.score data/sealed.jsonl results/nvidia-sealed-v2.csv` |
 | Capture full-size database plans | `docker compose exec app python -m scripts.plans` |
 
-The baseline and hosted model share the same policy, tools and evaluator. The evaluator checks the decision triple and resulting database effects for each scenario, including order ownership, address changes, payouts, replacements and escalations. Live runs use the current provider endpoint. See [measured results and error analysis](docs/evaluation.md).
+The NVIDIA agent scored **108/120 on development and 49/60 on sealed conversations**. The keyword baseline scored 114/120 and 15/60 respectively. Three sealed NVIDIA requests had provider or output-validation failures. Neither v2 interpreter issued an excess payout on these sets. See [measured results and error analysis](docs/evaluation.md).
 
 ## Project guide
 
@@ -37,6 +37,8 @@ The recent-orders index supports the customer lookup in recency order. The item 
 
 ## Contributions and release
 
-The initial repository commit and local scenario freeze appear in Git history. This implementation was prepared with Codex in the project owner's checkout. No per-member assignment has been verified. Each team member should add their actual contribution after reviewing and committing their own work.
+The database workstream is assigned to a teammate. Its handoff includes the SQL in `db/`, the generator in `scripts/seed.py`, the connection and fixture code in `app/store.py`, the transaction contract in `app/workflow.py`, and the captured plans in `docs/query-plans.txt`. The tested reference layer supports end-to-end development while the teammate owns subsequent schema and data changes. Re-run the integration and evaluation commands after integrating those changes.
+
+This implementation was prepared with Codex in the project owner's checkout. The initial repository commit and local scenario freeze appear in Git history. Each team member should record their actual individual contributions before submission.
 
 Deployment configuration is in `render.yaml` and `Dockerfile`. Publication is pending the repository owner's release decision. Before submission, verify the starter-template predictions format, member contributions, hosted URL and deployed commit SHA.

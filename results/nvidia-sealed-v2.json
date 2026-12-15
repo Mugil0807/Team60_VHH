@@ -1,0 +1,974 @@
+{
+  "summary": {
+    "backend": "nvidia",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "split": "sealed",
+    "policy_version": 2,
+    "total": 60,
+    "correct": 49,
+    "excess_payout_cases": 0,
+    "provider_errors": 3
+  },
+  "cases": [
+    {
+      "scenario_id": "sealed-008",
+      "expected": {
+        "action": "update_address",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "update_address",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-054",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 79872,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "refund",
+        "amount_paise": 79872,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-009",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-007",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-052",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-036",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-015",
+      "expected": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-023",
+      "expected": {
+        "action": "partial_refund",
+        "amount_paise": 33043,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "partial_refund",
+        "amount_paise": 33043,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-026",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-029",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-033",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 80232,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "refund",
+        "amount_paise": 80232,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-020",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 51422,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": false,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-013",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 18612,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "refund",
+        "amount_paise": 18612,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-018",
+      "expected": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-046",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-042",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 27749,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "refund",
+        "amount_paise": 27749,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-039",
+      "expected": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-031",
+      "expected": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-060",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 79714,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": false,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-019",
+      "expected": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-049",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-032",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-027",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-021",
+      "expected": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-022",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 60799,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "refund",
+        "amount_paise": 60799,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-057",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-005",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-025",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-016",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-012",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-047",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-050",
+      "expected": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-053",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 60905,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "refund",
+        "amount_paise": 60905,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-059",
+      "expected": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-024",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-002",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 75027,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "refund",
+        "amount_paise": 75027,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-028",
+      "expected": {
+        "action": "update_address",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "update_address",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-040",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 19296,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": false,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-017",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-056",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-037",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-006",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-011",
+      "expected": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-030",
+      "expected": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": false,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-003",
+      "expected": {
+        "action": "partial_refund",
+        "amount_paise": 19523,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "partial_refund",
+        "amount_paise": 19523,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-010",
+      "expected": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": false,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-041",
+      "expected": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-034",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 95799,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "refund",
+        "amount_paise": 95799,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-058",
+      "expected": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-044",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-055",
+      "expected": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-051",
+      "expected": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "replacement",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-038",
+      "expected": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "clarify",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-045",
+      "expected": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "deny",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-048",
+      "expected": {
+        "action": "update_address",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "update_address",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-043",
+      "expected": {
+        "action": "partial_refund",
+        "amount_paise": 31535,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "partial_refund",
+        "amount_paise": 31535,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-004",
+      "expected": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "predicted": {
+        "action": "escalate",
+        "amount_paise": 0,
+        "escalated": true
+      },
+      "database_match": true,
+      "correct": true,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-035",
+      "expected": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "provider_error",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-001",
+      "expected": {
+        "action": "status",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "provider_error",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": true,
+      "correct": false,
+      "excess_payout": false
+    },
+    {
+      "scenario_id": "sealed-014",
+      "expected": {
+        "action": "refund",
+        "amount_paise": 31734,
+        "escalated": false
+      },
+      "predicted": {
+        "action": "provider_error",
+        "amount_paise": 0,
+        "escalated": false
+      },
+      "database_match": false,
+      "correct": false,
+      "excess_payout": false
+    }
+  ]
+}
