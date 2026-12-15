@@ -33,16 +33,21 @@ no host Python) is in [docs/runbook.md](docs/runbook.md#first-time-setup-from-a-
 
 ## Results
 
-> **Not yet available.** The evaluation will be run on the dev set during
-> development and on the sealed set **once** after the code freeze. Numbers
-> are copied here from `eval/reports/`; they are not re-run for a better score.
+> **Accuracy numbers: not run yet, so none are claimed.** The evaluation harness, the
+> 138-scenario dev set and the hashed 90-scenario sealed set are in the repo, but no dev or
+> sealed run has been completed and committed. The sealed set is run **once**, after the code
+> freeze, and numbers are copied here from `eval/reports/`; they are not re-run for a better score.
+>
+> What *has* been checked: 177 automated tests (policy engine, guardrails, database
+> constraints, concurrency) pass in CI and on a fresh clone, and the deployed app answers real
+> requests end to end (see [docs/demo-script.md](docs/demo-script.md)).
 
 | Set | Mode | Exact match (95% CI) | Action accuracy | Unauthorised refunds |
 |---|---|---|---|---|
-| dev | hybrid | pending | pending | pending |
-| dev | baseline | pending | pending | pending |
-| sealed | hybrid | pending | pending | pending |
-| sealed | baseline | pending | pending | pending |
+| dev | hybrid | not run yet | not run yet | not run yet |
+| dev | baseline | not run yet | not run yet | not run yet |
+| sealed | hybrid | not run yet | not run yet | not run yet |
+| sealed | baseline | not run yet | not run yet | not run yet |
 
 Metric: exact match of (action, amount, escalate), read from the final
 database state; an unauthorised refund counts as an error. Hybrid vs baseline
