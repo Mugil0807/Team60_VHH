@@ -1,0 +1,2 @@
+# Scenario files are hashed when sealed; keep them byte-identical on every OS.
+*.jsonl text eol=lf
