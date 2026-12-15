@@ -101,4 +101,7 @@ class AgentRunner(Protocol):
 
 
 class StateReader(Protocol):
+    """May also define start_scenario(scenario, conversation_id), called after the fixture loads
+    and before the first turn, e.g. to remember which rows already existed."""
+
     def read_final_state(self, scenario: Scenario, conversation_id: str) -> FinalState: ...

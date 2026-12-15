@@ -77,7 +77,8 @@ def test_crash_after_partial_write_still_reads_state(scenario_dict):
 
 
 def test_fixture_refund_is_not_counted(scenario_dict):
-    prior = [{"refund_id": "RF0", "order_item_id": "I9000001", "amount": "1499.00", "status": "issued"}]
+    prior = [{"order_item_id": "I9000001", "amount": "1499.00", "status": "issued"}]
+    scenario_dict["fixture"]["order_items"][0]["refunded_amount"] = "1499.00"
     s = scenario(scenario_dict, "S-TEST-005", ["refund again"], {**DENY, "rule_ids": ["R9"]}, refunds=prior)
     backend = build_mock_backend(script_from({"refund again": decision("DENY", rule_ids=["R9"])}))
     [r] = run_set(backend, [s], "dev", "hybrid")

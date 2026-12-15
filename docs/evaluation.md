@@ -4,11 +4,11 @@ Owner: Person 3. This document describes how the support agent is measured:
 what the metric is, how results are read from the database, how the sealed
 set is protected, and how failures are analysed.
 
-> **Status:** the evaluation framework is built and unit-tested against
-> synthetic data and a mock backend. It has **not** yet been run against the
-> real agent or PostgreSQL, so there are no results below. Integration is
-> waiting on Person 1 (schema, `reset_fixture`, `load_fixture`) and Person 2
-> (`handle_turn`).
+> **Status:** the evaluation framework is built and unit-tested. The state
+> reader is written against Person 1's schema (`db/migrations/001_schema.sql`)
+> and tested with a fake connection; its PostgreSQL integration tests exist but
+> have not been run yet. The agent entry point `handle_turn` (Person 2) is not
+> on `main`, so there are **no results** below.
 
 ## 1. Metric
 
@@ -194,22 +194,58 @@ All database access will live in `eval/adapters/real.py`. When the schema is
 confirmed, only that file changes. The mock backend is reachable only from
 tests, is refused on the sealed set, and its reports carry a banner.
 
-## 9. Open integration questions
+## 9. Integration with the database and the agent
+
+### Reading Person 1's schema (`eval/adapters/real.py`)
+
+| Observation | Source |
+|---|---|
+| run-created refunds | `refunds` rows with the scenario's `conversation_id` |
+| replacements, escalations | `replacements`, `escalations` rows with that `conversation_id` |
+| logged decisions | `agent_actions.decision` (non-null), ordered by `turn`, `action_id` |
+| paid amount of an item | `order_items.unit_price * qty` |
+| item owner | `orders.customer_id` |
+| address change | `shipments.address` compared with the fixture's address |
+
+Right after the fixture loads, the reader records the highest id in each
+action table. Only rows above those marks count, so rows left over from an
+earlier run with the same conversation id are never scored.
+
+The validator checks fixtures against the schema before a set is sealed:
+allowed and required columns (kept in sync with `app.db._ALLOWED_COLUMNS` by
+a test), enum values, the shipment date CHECK constraints, the reserved id
+ranges (`C9`, `O9`, `I9`, `S9`), and that `order_items.refunded_amount` equals
+the item's issued fixture refunds (the agent relies on it for R9).
+
+Integration tests (`tests/eval/test_integration_db.py`) load a fixture into
+the real schema and read simulated agent writes back:
+
+```
+docker compose up -d --wait db
+python -m app.db migrate
+$env:EVAL_DB_TESTS = "1"; python -m pytest tests/eval/test_integration_db.py -q
+```
+
+### Still open
 
 For Person 1:
 
-1. How to tell refunds created during a run from fixture refunds
-   (`conversation_id` on refund rows, or compare against fixture refund ids)?
-2. Where the shipment address is stored, and whether it is updated in place.
-3. Where `log_decision` writes, and whether rows carry a turn number.
-4. How an order-level partial refund (R10, 10% of the order) is stored. If it
-   is written against one item and happens to equal that item's price, it
-   would read as a full REFUND.
+1. `reset_fixtures()` deletes refunds and replacements only on fixture items
+   (`I9%`). If the agent wrongly refunds a store item during an eval run, that
+   row stays. Scoring is unaffected (marks), but the store data is changed;
+   deleting rows `WHERE conversation_id LIKE 'eval-%'` as well would fix it.
+2. How an order-level partial refund (R10, 10% of the order) is written. If it
+   goes against one item and equals that item's price, it reads as a full
+   REFUND.
+3. The contract names `reset_fixture()`; `app/db.py` has `reset_fixtures()`.
+   The adapter accepts both.
 
 For Person 2:
 
-- Module path of `handle_turn` (default `app.agent.orchestrator`).
-- Optional decision fields `llm_fallback` and `extraction_error` would improve
+- `handle_turn(conversation_id, customer_id, message, mode)` in
+  `app/agent/orchestrator.py`, as in the contract, writing through Person 1's
+  write tools so actions land in the tables above.
+- Optional decision fields `llm_fallback` and `extraction_error` improve
   automatic cause suggestions.
 
 ## 10. Results

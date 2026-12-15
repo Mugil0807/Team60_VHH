@@ -66,6 +66,9 @@ def run_scenario(backend: Backend, scenario: Scenario, set_name: str, mode: Mode
     try:
         backend.fixtures.reset_fixture()
         backend.fixtures.load_fixture(scenario.fixture)
+        start = getattr(backend.state, "start_scenario", None)
+        if start is not None:
+            start(scenario, conv)
     except NotIntegratedError:
         raise
     except Exception as exc:  # noqa: BLE001 - recorded per scenario, the run continues

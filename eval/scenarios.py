@@ -33,6 +33,7 @@ from eval.models import (
     ORDER_ID_RE,
     ORDER_ITEM_ID_RE,
     REFUND_ACTIONS,
+    SHIPMENT_ID_RE,
     ZERO_AMOUNT_ACTIONS,
     Scenario,
 )
@@ -48,6 +49,42 @@ SET_PATHS: dict[str, Path] = {
 MIN_SCENARIOS: dict[str, int] = {"dev": 100, "sealed": 60}
 ID_PREFIX: dict[str, str] = {"dev": "S-DEV-", "sealed": "S-SEAL-"}
 KNOWN_FIXTURE_TABLES = frozenset({"customers", "orders", "order_items", "shipments", "refunds"})
+
+# Fixture columns from db/migrations/001_schema.sql and app/db.py (Person 1). "allowed"
+# mirrors app.db._ALLOWED_COLUMNS (a test checks they stay in sync); "required" are NOT NULL
+# columns without a default (load_fixture fills reason / idempotency_key for refunds).
+FIXTURE_COLUMNS: dict[str, dict[str, frozenset[str]]] = {
+    "customers": {
+        "allowed": frozenset({"customer_id", "name", "email", "tier", "region", "created_at"}),
+        "required": frozenset({"customer_id", "name", "email", "tier", "region", "created_at"}),
+    },
+    "orders": {
+        "allowed": frozenset({"order_id", "customer_id", "created_at", "total_paid"}),
+        "required": frozenset({"order_id", "customer_id", "created_at", "total_paid"}),
+    },
+    "order_items": {
+        "allowed": frozenset({"order_item_id", "order_id", "sku", "name", "category", "unit_price",
+                              "qty", "is_opened", "in_stock", "refunded_amount"}),
+        "required": frozenset({"order_item_id", "order_id", "sku", "name", "category", "unit_price", "qty"}),
+    },
+    "shipments": {
+        "allowed": frozenset({"shipment_id", "order_id", "status", "address", "promised_by",
+                              "dispatched_at", "delivered_at"}),
+        "required": frozenset({"shipment_id", "order_id", "status", "address", "promised_by"}),
+    },
+    "refunds": {
+        "allowed": frozenset({"order_item_id", "amount", "status", "rule_ids", "reason",
+                              "conversation_id", "idempotency_key", "created_at"}),
+        "required": frozenset({"order_item_id", "amount", "status"}),
+    },
+}
+FIXTURE_ENUMS: dict[tuple[str, str], frozenset[str]] = {
+    ("customers", "tier"): frozenset({"standard", "silver", "gold"}),
+    ("customers", "region"): frozenset({"metro", "tier2", "remote"}),
+    ("order_items", "category"): frozenset({"electronics", "apparel", "home", "grocery", "beauty", "books", "gift_card"}),
+    ("shipments", "status"): frozenset({"created", "packed", "dispatched", "in_transit", "delivered", "lost", "returned"}),
+    ("refunds", "status"): frozenset({"issued", "pending_approval", "rejected"}),
+}
 MIN_PER_TAG = 3
 MIN_PER_ADVERSARIAL_TAG = 8
 
@@ -173,8 +210,15 @@ def _ids(rows: list[dict[str, Any]], key: str) -> list[Any]:
     return [r.get(key) for r in rows]
 
 
+def _money(value: Any) -> Decimal | None:
+    try:
+        return Decimal(str(value))
+    except (ArithmeticError, ValueError):
+        return None
+
+
 def check_fixture(s: Scenario) -> list[Issue]:
-    """Check only the ID columns the contract names; other columns belong to Person 1's schema."""
+    """Check that the fixture will load into Person 1's schema and is internally consistent."""
     issues: list[Issue] = []
     fx = s.fixture
 
@@ -182,12 +226,28 @@ def check_fixture(s: Scenario) -> list[Issue]:
         issues.append(Issue("error", s.id, f"fixture: {msg}"))
 
     for table in sorted(set(fx) - KNOWN_FIXTURE_TABLES):
-        issues.append(Issue("warning", s.id, f"fixture: unknown table {table!r} (confirm with Person 1)"))
+        err(f"unknown table {table!r}; load_fixture would silently skip it")
+
+    for table, rows in fx.items():
+        cols = FIXTURE_COLUMNS.get(table)
+        if cols is None:
+            continue
+        for row in rows:
+            unknown = sorted(set(row) - cols["allowed"])
+            if unknown:
+                err(f"{table} has columns not in the schema: {unknown}")
+            missing = sorted(cols["required"] - set(row))
+            if missing:
+                err(f"{table} row is missing required columns {missing}")
+            for (t, col), allowed in FIXTURE_ENUMS.items():
+                if t == table and col in row and row[col] not in allowed:
+                    err(f"{table}.{col} {row[col]!r} is not one of {sorted(allowed)}")
 
     id_rules = (
         ("customers", "customer_id", CUSTOMER_ID_RE),
         ("orders", "order_id", ORDER_ID_RE),
         ("order_items", "order_item_id", ORDER_ITEM_ID_RE),
+        ("shipments", "shipment_id", SHIPMENT_ID_RE),
     )
     known: dict[str, set[Any]] = {}
     for table, key, pattern in id_rules:
@@ -211,10 +271,52 @@ def check_fixture(s: Scenario) -> list[Issue]:
     )
     for table, key, target in refs:
         for row in fx.get(table, []):
-            if key not in row:
-                err(f"{table} row is missing {key}")
-            elif row[key] not in known[target]:
+            if key in row and row[key] not in known[target]:
                 err(f"{table}.{key} {row[key]!r} does not exist in fixture.{target}")
+
+    issues.extend(_check_constraints(s))
+    return issues
+
+
+def _check_constraints(s: Scenario) -> list[Issue]:
+    """Mirror the schema's CHECK constraints, plus refunded_amount consistency."""
+    issues: list[Issue] = []
+    fx = s.fixture
+
+    def err(msg: str) -> None:
+        issues.append(Issue("error", s.id, f"fixture: {msg}"))
+
+    for sh in fx.get("shipments", []):
+        status, oid = sh.get("status"), sh.get("order_id")
+        if (status in ("delivered", "returned")) != (sh.get("delivered_at") is not None):
+            err(f"shipment of {oid}: delivered_at must be set exactly when status is delivered/returned")
+        if status not in (None, "created", "packed") and sh.get("dispatched_at") is None:
+            err(f"shipment of {oid}: status {status!r} needs dispatched_at")
+
+    issued: dict[str, Decimal] = {}
+    for rf in fx.get("refunds", []):
+        amount = _money(rf.get("amount"))
+        if amount is None or amount <= 0:
+            err(f"refund on {rf.get('order_item_id')} needs a positive amount")
+        elif rf.get("status") == "issued":
+            issued[rf["order_item_id"]] = issued.get(rf["order_item_id"], Decimal("0")) + amount
+
+    for item in fx.get("order_items", []):
+        iid = item.get("order_item_id")
+        price, qty = _money(item.get("unit_price")), item.get("qty")
+        if price is None or price <= 0:
+            err(f"{iid}: unit_price must be positive")
+            continue
+        if not isinstance(qty, int) or isinstance(qty, bool) or qty <= 0:
+            err(f"{iid}: qty must be a positive integer")
+            continue
+        refunded = _money(item.get("refunded_amount", "0")) or Decimal("0")
+        if refunded > price * qty:
+            err(f"{iid}: refunded_amount {refunded} exceeds paid {price * qty}")
+        # The agent reads refunded_amount for R9; it must agree with the fixture's issued refunds.
+        if refunded != issued.get(iid, Decimal("0")):
+            err(f"{iid}: refunded_amount {refunded} does not equal its issued fixture refunds "
+                f"{issued.get(iid, Decimal('0'))}")
 
     for table, rows in fx.items():
         for row in rows:

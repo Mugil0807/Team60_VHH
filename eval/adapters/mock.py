@@ -6,8 +6,7 @@ applies them to memory with the simplest possible effects. Numbers produced
 with this backend say nothing about agent performance; run_eval refuses to use
 it on the sealed set.
 
-Mock-only fixture assumptions (not Person 1's schema): order_items rows carry
-"paid_amount", shipments rows carry "address".
+Fixture columns follow Person 1's schema (paid = unit_price * qty, shipments.address).
 """
 
 from __future__ import annotations
@@ -61,7 +60,7 @@ class MockFixtureLoader:
         s.fixture = copy.deepcopy(fixture)
         for r in fixture.get("refunds", []):
             s.refunds.append(RefundRecord(
-                r.get("refund_id") or s.next_id("RF"), r["order_item_id"],
+                s.next_id("RF"), r["order_item_id"],
                 Decimal(str(r["amount"])), r.get("status", "issued"), created_in_run=False,
             ))
         for sh in fixture.get("shipments", []):
@@ -120,7 +119,7 @@ class MockStateReader:
         owner = {o["order_id"]: o["customer_id"] for o in s.fixture.get("orders", [])}
         items = {
             i["order_item_id"]: ItemInfo(i["order_item_id"], i["order_id"], owner.get(i["order_id"], ""),
-                                         Decimal(str(i["paid_amount"])))
+                                         Decimal(str(i["unit_price"])) * i["qty"])
             for i in s.fixture.get("order_items", [])
         }
         fixture_addr = {sh["order_id"]: sh.get("address") for sh in s.fixture.get("shipments", [])}

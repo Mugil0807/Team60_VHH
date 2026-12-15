@@ -34,6 +34,7 @@ SCENARIO_ID_RE = re.compile(r"^S-[A-Z]+-\d{3,}$")
 CUSTOMER_ID_RE = re.compile(r"^C9\d{6}$")
 ORDER_ID_RE = re.compile(r"^O9\d{6}$")
 ORDER_ITEM_ID_RE = re.compile(r"^I9\d{6}$")
+SHIPMENT_ID_RE = re.compile(r"^S9\d{6}$")
 RULE_ID_RE = re.compile(r"^[A-Z]+\d+$")
 
 MAX_TURN_CHARS = 2000
