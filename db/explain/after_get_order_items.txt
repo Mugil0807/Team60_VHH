@@ -1,0 +1,15 @@
+-- query: get_order_items
+-- phase: after (STORE_TODAY=2026-12-16)
+-- SELECT * FROM order_items WHERE order_id = 'O1192230' 
+
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_order_items_order on order_items  (cost=0.42..8.46 rows=2 width=59) (actual time=0.618..0.620 rows=1 loops=1)
+   Index Cond: (order_id = 'O1192230'::text)
+   Buffers: shared hit=1 read=3
+ Planning:
+   Buffers: shared hit=119 read=1
+ Planning Time: 0.786 ms
+ Execution Time: 0.694 ms
+(7 rows)
+

@@ -1,0 +1,16 @@
+-- query: get_refunds
+-- phase: before (STORE_TODAY=2026-12-16)
+-- SELECT * FROM refunds WHERE order_item_id = 'I1000327' 
+
+                                             QUERY PLAN                                              
+-----------------------------------------------------------------------------------------------------
+ Seq Scan on refunds  (cost=0.00..672.74 rows=1 width=148) (actual time=0.013..6.036 rows=1 loops=1)
+   Filter: (order_item_id = 'I1000327'::text)
+   Rows Removed by Filter: 19898
+   Buffers: shared hit=424
+ Planning:
+   Buffers: shared hit=104
+ Planning Time: 0.350 ms
+ Execution Time: 6.093 ms
+(8 rows)
+

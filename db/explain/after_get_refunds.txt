@@ -1,0 +1,15 @@
+-- query: get_refunds
+-- phase: after (STORE_TODAY=2026-12-16)
+-- SELECT * FROM refunds WHERE order_item_id = 'I1000327' 
+
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_refunds_order_item on refunds  (cost=0.29..8.30 rows=1 width=148) (actual time=0.390..0.391 rows=1 loops=1)
+   Index Cond: (order_item_id = 'I1000327'::text)
+   Buffers: shared hit=1 read=2
+ Planning:
+   Buffers: shared hit=133
+ Planning Time: 0.671 ms
+ Execution Time: 0.456 ms
+(7 rows)
+

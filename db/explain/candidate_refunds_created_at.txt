@@ -1,0 +1,35 @@
+-- candidate (NOT kept): refunds(created_at) for count_recent_refunds, tested in a rolled-back transaction
+
+BEGIN
+CREATE INDEX
+ANALYZE
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=68.68..68.69 rows=1 width=8) (actual time=0.492..0.493 rows=1 loops=1)
+   Buffers: shared hit=80
+   ->  Nested Loop  (cost=5.17..68.68 rows=1 width=0) (actual time=0.249..0.487 rows=8 loops=1)
+         Buffers: shared hit=80
+         ->  Nested Loop  (cost=4.88..66.09 rows=8 width=9) (actual time=0.093..0.331 rows=13 loops=1)
+               Buffers: shared hit=43
+               ->  Bitmap Heap Scan on orders o  (cost=4.46..23.70 rows=5 width=9) (actual time=0.027..0.109 rows=8 loops=1)
+                     Recheck Cond: (customer_id = 'C1027923'::text)
+                     Heap Blocks: exact=8
+                     Buffers: shared hit=11
+                     ->  Bitmap Index Scan on idx_orders_customer_created  (cost=0.00..4.46 rows=5 width=0) (actual time=0.013..0.014 rows=8 loops=1)
+                           Index Cond: (customer_id = 'C1027923'::text)
+                           Buffers: shared hit=3
+               ->  Index Scan using idx_order_items_order on order_items i  (cost=0.42..8.46 rows=2 width=18) (actual time=0.026..0.026 rows=2 loops=8)
+                     Index Cond: (order_id = o.order_id)
+                     Buffers: shared hit=32
+         ->  Index Scan using idx_refunds_order_item on refunds r  (cost=0.29..0.31 rows=1 width=9) (actual time=0.011..0.011 rows=1 loops=13)
+               Index Cond: (order_item_id = i.order_item_id)
+               Filter: (created_at >= '2026-09-17'::date)
+               Rows Removed by Filter: 0
+               Buffers: shared hit=37
+ Planning:
+   Buffers: shared hit=168 read=1
+ Planning Time: 1.593 ms
+ Execution Time: 0.535 ms
+(25 rows)
+
+ROLLBACK
